@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 enum Role {
@@ -42,7 +42,7 @@ model User {
 model Menu {
   id          String     @id @default(uuid())
   nama_menu   String
-  deskripsi   String?    @db.Text
+  deskripsi   String?
   kategori    String?
   harga       Int
   foto_produk String?
@@ -70,7 +70,7 @@ model BahanBaku {
   serat_per_satuan       Float    @default(0)
   gula_per_satuan        Float    @default(0)
   sodium_per_satuan      Float    @default(0)
-  alergen                String? // e.g. "Kacang, Susu"
+  alergen                String?
   sumber_bahan           String?
   updated_at             DateTime @updatedAt
 
@@ -97,12 +97,12 @@ model BatchProduksi {
   id                     String   @id @default(uuid())
   kode_batch             String   @unique
   id_menu                String
-  tanggal_produksi       DateTime @default(now()) @db.Date
-  jam_produksi           DateTime @default(now()) @db.Time()
+  tanggal_produksi       DateTime @default(now())
+  jam_produksi           DateTime @default(now())
   jumlah_produk          Int
   pic_produksi           String?
   status_quality_control String?
-  catatan_qc             String?  @db.Text
+  catatan_qc             String?
   created_at             DateTime @default(now())
 
   menu     Menu     @relation(fields: [id_menu], references: [id], onDelete: Restrict)
@@ -135,11 +135,11 @@ model QRCode {
 model Feedback {
   id                       String   @id @default(uuid())
   id_qr                    String
-  rating_rasa              Int // 1-5
-  rating_kesegaran         Int // 1-5
-  rating_porsi             Int // 1-5
-  rating_informasi_nutrisi Int // 1-5
-  komentar                 String?  @db.Text
+  rating_rasa              Int
+  rating_kesegaran         Int
+  rating_porsi             Int
+  rating_informasi_nutrisi Int
+  komentar                 String?
   created_at               DateTime @default(now())
 
   qr_code QRCode @relation(fields: [id_qr], references: [id], onDelete: Cascade)
@@ -185,8 +185,8 @@ model Customer {
   email            String   @unique
   password         String
   foto_profil      String?
-  preferensi_diet  String? // e.g. "vegetarian, vegan, bebas gluten"
-  alergen_personal String? // e.g. "Kacang, Seafood"
+  preferensi_diet  String?
+  alergen_personal String?
   created_at       DateTime @default(now())
   updated_at       DateTime @updatedAt
 
@@ -203,7 +203,7 @@ model LoyaltyPoint {
   id          String      @id @default(uuid())
   id_customer String
   poin        Int
-  jenis       LoyaltyType // EARN or REDEEM
+  jenis       LoyaltyType
   keterangan  String?
   created_at  DateTime    @default(now())
 
@@ -218,7 +218,7 @@ model WadahReturn {
   jumlah_wadah Int
   poin_didapat Int
   tanggal      DateTime @default(now())
-  dicatat_oleh String? // Staff user ID
+  dicatat_oleh String?
 
   customer Customer @relation(fields: [id_customer], references: [id], onDelete: Cascade)
 
@@ -228,7 +228,7 @@ model WadahReturn {
 model Reward {
   id              String   @id @default(uuid())
   nama_reward     String
-  deskripsi       String?  @db.Text
+  deskripsi       String?
   poin_diperlukan Int
   stok            Int      @default(0)
   foto_reward     String?
@@ -245,7 +245,7 @@ model KlaimReward {
   id_customer  String
   id_reward    String
   poin_dipakai Int
-  status       String   @default("PENDING") // PENDING, APPROVED, USED
+  status       String   @default("PENDING")
   created_at   DateTime @default(now())
 
   customer Customer @relation(fields: [id_customer], references: [id], onDelete: Cascade)
@@ -261,7 +261,7 @@ model Order {
   status_order      OrderStatus @default(PENDING)
   total_harga       Int
   metode_pembayaran String?
-  catatan           String?     @db.Text
+  catatan           String?
   pickup_time       DateTime?
   is_custom_bowl    Boolean     @default(false)
   created_at        DateTime    @default(now())
@@ -276,11 +276,11 @@ model Order {
 model OrderItem {
   id            String  @id @default(uuid())
   id_order      String
-  id_menu       String? // null jika custom bowl
+  id_menu       String?
   jumlah        Int     @default(1)
   harga_satuan  Int
   catatan_item  String?
-  custom_detail String? @db.Text // JSON berisi detail custom bowl (base, protein, sayuran, topping, dressing, porsi)
+  custom_detail String?
 
   order Order @relation(fields: [id_order], references: [id], onDelete: Cascade)
   menu  Menu? @relation(fields: [id_menu], references: [id], onDelete: Restrict)
