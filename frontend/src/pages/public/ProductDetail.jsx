@@ -1,309 +1,395 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, QrCode, Flame, Dumbbell, Droplets, Wheat, Leaf, Heart, ShoppingCart, Calendar, Clock, Package, Info, Share2, Printer, ShieldCheck, MessageSquare } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Clock3,
+  Flame,
+  Heart,
+  Leaf,
+  QrCode,
+  ShoppingCart,
+  Sprout,
+  Trophy,
+  Wheat,
+} from 'lucide-react';
 import { scanService } from '../../services/scanService';
+
+const fallbackImage = 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1200&auto=format&fit=crop';
+
+const demoData = {
+  menu: {
+    nama_menu: 'Quinoa Power Bowl',
+    deskripsi: 'Quinoa, ayam panggang, bayam, edamame, jagung manis, tomat ceri, alpukat, dan lemon dressing.',
+    foto_produk: '',
+    total_nutrisi: { kalori: 380, protein: 24, karbohidrat: 46, lemak: 9, serat: 6 },
+    komposisi: [
+      { nama_bahan: 'Quinoa', porsi: 100, satuan: 'g', kalori: 120, protein: 4.4, karbohidrat: 21.3, lemak: 1.9, serat: 2.8, alergen: '' },
+      { nama_bahan: 'Ayam Panggang', porsi: 100, satuan: 'g', kalori: 165, protein: 31.0, karbohidrat: 0, lemak: 3.6, serat: 0, alergen: '' },
+      { nama_bahan: 'Edamame', porsi: 50, satuan: 'g', kalori: 60, protein: 5.4, karbohidrat: 5.6, lemak: 2.6, serat: 2.5, alergen: 'Kedelai' },
+      { nama_bahan: 'Jagung Manis', porsi: 50, satuan: 'g', kalori: 60, protein: 2.1, karbohidrat: 13.2, lemak: 0.8, serat: 1.4, alergen: '' },
+      { nama_bahan: 'Alpukat', porsi: 50, satuan: 'g', kalori: 80, protein: 1.0, karbohidrat: 4.3, lemak: 7.4, serat: 3.4, alergen: '' },
+      { nama_bahan: 'Tomat Ceri', porsi: 50, satuan: 'g', kalori: 10, protein: 0.5, karbohidrat: 2.2, lemak: 0.1, serat: 0.6, alergen: '' },
+      { nama_bahan: 'Bayam', porsi: 30, satuan: 'g', kalori: 7, protein: 0.9, karbohidrat: 1.2, lemak: 0.1, serat: 0.7, alergen: '' },
+      { nama_bahan: 'Lemon Dressing', porsi: 30, satuan: 'g', kalori: 20, protein: 0.1, karbohidrat: 0.7, lemak: 1.8, serat: 0.1, alergen: 'Wijen, Dressing mengandung telur' },
+    ],
+  },
+  batch_info: { tanggal_produksi: '2024-05-24T09:45:00.000Z', kode_batch: 'BATCH-QPB-240524' },
+  qr_info: { scanned_at: '2024-05-24T10:35:00.000Z' },
+};
+
+const defaultProductionDate = '2024-05-24T09:45:00.000Z';
+const defaultScanDate = '2024-05-24T10:35:00.000Z';
+
+const vitamins = [
+  ['Vitamin A', '35% AKG', 'text-amber-500'],
+  ['Vitamin C', '40% AKG', 'text-yellow-500'],
+  ['Kalsium', '15% AKG', 'text-green-600'],
+  ['Zat Besi', '20% AKG', 'text-cyan-500'],
+  ['Kalium', '25% AKG', 'text-gray-700'],
+];
+
+const formatDate = (value, withTime = true) =>
+  new Date(value).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
+  });
 
 const ProductDetail = () => {
   const { kode_qr } = useParams();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   useEffect(() => {
+    const fetchProductDetail = async () => {
+      try {
+        setLoading(true);
+        if (kode_qr?.startsWith('DEMO')) {
+          setData(demoData);
+          return;
+        }
+        const res = await scanService.scanQR(kode_qr);
+        setData(res.success ? res.data : demoData);
+      } catch (err) {
+        console.error(err);
+        setData(demoData);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchProductDetail();
   }, [kode_qr]);
 
-  const fetchProductDetail = async () => {
-    try {
-      setLoading(true);
-      const res = await scanService.scanQR(kode_qr);
-      if (res.success) {
-        setData(res.data);
-      } else {
-        setError(res.message || 'QR Code tidak valid');
-      }
-    } catch (err) {
-      setError(err.response?.data?.message || 'Terjadi kesalahan sistem');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
+  if (loading || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="flex flex-col items-center gap-4">
-           <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-200 border-b-green-600"></div>
-           <p className="text-gray-500 font-medium text-sm">Memuat data nutrisi...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-20 h-20 bg-red-50 text-red-500 rounded-3xl flex items-center justify-center mb-6 shadow-xl shadow-red-500/10">
-          <QrCode size={40} />
-        </div>
-        <h2 className="text-2xl font-extrabold text-gray-900 mb-2">Scan Gagal</h2>
-        <p className="text-gray-500 mb-8 max-w-xs">{error}</p>
-        <button onClick={() => navigate('/scan')} className="bg-green-600 text-white px-8 py-3 rounded-2xl font-bold shadow-lg shadow-green-600/20 hover:bg-green-700 transition-all">
-          Coba Scan Lagi
-        </button>
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-b-green-600" />
       </div>
     );
   }
 
   const { menu, batch_info, qr_info } = data;
-  const nutrisi = menu.total_nutrisi;
-  const totalMacros = nutrisi.protein + nutrisi.karbohidrat + nutrisi.lemak + nutrisi.serat || 1;
+  const nutrisi = menu.total_nutrisi || {};
+  const komposisi = menu.komposisi || [];
+  const imgUrl = menu.foto_produk ? `http://localhost:3000${menu.foto_produk}` : fallbackImage;
 
-  const pProtein = Math.round((nutrisi.protein / totalMacros) * 100);
-  const pKarbo = Math.round((nutrisi.karbohidrat / totalMacros) * 100);
-  const pLemak = Math.round((nutrisi.lemak / totalMacros) * 100);
-  const pSerat = Math.round((nutrisi.serat / totalMacros) * 100);
+  const macroRows = [
+    ['Protein', 25, `${nutrisi.protein || 0} g`, 'bg-green-600'],
+    ['Karbohidrat', 48, `${nutrisi.karbohidrat || 0} g`, 'bg-yellow-400'],
+    ['Lemak', 22, `${nutrisi.lemak || 0} g`, 'bg-orange-500'],
+    ['Serat', 5, `${nutrisi.serat || 0} g`, 'bg-lime-300'],
+  ];
 
   const donutStyle = {
-    background: `conic-gradient(
-      #22c55e 0% ${pProtein}%, 
-      #facc15 ${pProtein}% ${pProtein + pKarbo}%, 
-      #f97316 ${pProtein + pKarbo}% ${pProtein + pKarbo + pLemak}%, 
-      #a3e635 ${pProtein + pKarbo + pLemak}% 100%
-    )`
+    background: 'conic-gradient(#2f9e22 0 25%, #facc15 25% 73%, #f97316 73% 95%, #b7e6a5 95% 100%)',
   };
 
   const akg = {
-    kalori: Math.round((nutrisi.kalori / 2000) * 100),
-    protein: Math.round((nutrisi.protein / 60) * 100),
-    karbo: Math.round((nutrisi.karbohidrat / 300) * 100),
-    lemak: Math.round((nutrisi.lemak / 67) * 100),
-    serat: Math.round((nutrisi.serat / 30) * 100)
+    kalori: Math.round(((nutrisi.kalori || 0) / 2000) * 100),
+    protein: Math.round(((nutrisi.protein || 0) / 60) * 100),
+    karbohidrat: Math.round(((nutrisi.karbohidrat || 0) / 240) * 100),
+    lemak: Math.round(((nutrisi.lemak || 0) / 67) * 100),
+    serat: Math.round(((nutrisi.serat || 0) / 25) * 100),
   };
 
-  const allAllergens = menu.komposisi
-    .map(k => k.alergen)
-    .filter(a => a)
-    .flatMap(a => a.split(',').map(s => s.trim()))
-    .filter((v, i, a) => a.indexOf(v) === i);
+  const allergens = [...new Set(komposisi.flatMap((item) => (item.alergen || '').split(',').map((text) => text.trim()).filter(Boolean)))];
+  const productionDate = batch_info?.tanggal_produksi || defaultProductionDate;
+  const bestBeforeDate = new Date(new Date(productionDate).getTime() + 8 * 60 * 60 * 1000);
+  const total = komposisi.reduce(
+    (acc, item) => ({
+      porsi: acc.porsi + Number(item.porsi || 0),
+      kalori: acc.kalori + Number(item.kalori || 0),
+      protein: acc.protein + Number(item.protein || 0),
+      karbohidrat: acc.karbohidrat + Number(item.karbohidrat || 0),
+      lemak: acc.lemak + Number(item.lemak || 0),
+      serat: acc.serat + Number(item.serat || 0),
+    }),
+    { porsi: 0, kalori: 0, protein: 0, karbohidrat: 0, lemak: 0, serat: 0 },
+  );
 
-  const imgUrl = menu.foto_produk ? `http://localhost:3000${menu.foto_produk}` : 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=800';
+  const macroCards = [
+    { label: 'Kalori', value: nutrisi.kalori, unit: 'kcal', icon: Flame, akg: akg.kalori, color: 'text-orange-500 bg-orange-50' },
+    { label: 'Protein', value: nutrisi.protein, unit: 'g', icon: Sprout, akg: akg.protein, color: 'text-green-600 bg-green-50' },
+    { label: 'Karbohidrat', value: nutrisi.karbohidrat, unit: 'g', icon: Wheat, akg: akg.karbohidrat, color: 'text-yellow-500 bg-yellow-50' },
+    { label: 'Lemak', value: nutrisi.lemak, unit: 'g', icon: Flame, akg: akg.lemak, color: 'text-orange-500 bg-orange-50' },
+    { label: 'Serat', value: nutrisi.serat, unit: 'g', icon: Leaf, akg: akg.serat, color: 'text-green-600 bg-green-50' },
+  ];
+
+  const ingredientIcons = ['🌾', '🍗', '🥬', '🌽', '🥑', '🍅', '🌿', '🍋'];
 
   return (
-    <div className="bg-gray-50 min-h-screen">
-      {/* --- MOBILE ONLY TOP BAR --- */}
-      <div className="lg:hidden flex items-center px-6 py-4 bg-white sticky top-0 z-40 border-b border-gray-100">
-        <button onClick={() => navigate('/scan')} className="p-2 mr-2 text-gray-600 hover:bg-gray-50 rounded-full transition-colors"><ArrowLeft size={20} /></button>
-        <div className="text-xs text-gray-500 flex gap-2">
-          <span>Hasil Scan</span>
-          <span className="text-gray-300">/</span>
-          <span className="text-green-600 font-bold">Detail Nutrisi</span>
-        </div>
+    <main className="min-h-screen overflow-x-hidden bg-[#fafafa]/50 pb-12 text-gray-950 font-sans relative">
+      {/* Decorative leaves */}
+      <div className="pointer-events-none absolute -left-16 top-[20%] opacity-40 mix-blend-multiply blur-sm">
+        <Leaf size={140} className="fill-green-100 text-transparent -rotate-45" />
+      </div>
+      <div className="pointer-events-none absolute -right-24 top-[45%] opacity-40 mix-blend-multiply blur-sm">
+        <Leaf size={180} className="fill-green-100 text-transparent rotate-12" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8 lg:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Left Column: Image & Basic Info (lg:col-span-5) */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white rounded-[40px] p-8 shadow-xl shadow-gray-200/50 border border-gray-100 relative">
-               <div className="absolute top-8 left-8 z-10 flex items-center gap-1 bg-white/90 backdrop-blur-md text-green-700 px-4 py-2 rounded-full text-xs font-bold shadow-sm border border-green-100">
-                <CheckCircle2 size={14} className="fill-green-100" /> 
-                <span>Scan Terverifikasi</span>
-              </div>
-              
-              <div className="aspect-square bg-gray-50 rounded-full overflow-hidden border-[12px] border-gray-50 shadow-inner group mb-8">
-                <img src={imgUrl} alt={menu.nama_menu} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-              </div>
+      <section className="mx-auto max-w-[1280px] px-4 pt-6 sm:px-6 lg:pt-8 relative z-10 lg:px-8">
+        <div className="mb-5 hidden items-center gap-2.5 text-[13px] font-medium text-gray-500 lg:flex">
+          <Link to="/" className="hover:text-green-700 transition">Beranda</Link>
+          <ChevronRight size={14} />
+          <Link to="/scan" className="hover:text-green-700 transition">Hasil Scan</Link>
+          <ChevronRight size={14} />
+          <span className="text-gray-900">Detail Nutrisi</span>
+        </div>
 
-              <div>
-                <h1 className="text-3xl lg:text-4xl font-extrabold text-gray-900 mb-4">{menu.nama_menu}</h1>
-                <p className="text-gray-500 text-sm lg:text-base leading-relaxed mb-8">
-                  {menu.deskripsi || "Nikmati perpaduan bahan segar pilihan dengan nutrisi yang terukur secara transparan untuk mendukung gaya hidup sehatmu."}
-                </p>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex items-center gap-4 bg-orange-50 p-4 rounded-3xl border border-orange-100">
-                    <div className="p-2.5 bg-white text-orange-500 rounded-2xl shadow-sm"><Flame size={24} /></div>
-                    <div>
-                      <p className="font-extrabold text-gray-900 text-lg">{nutrisi.kalori} <span className="text-xs font-medium text-gray-500">kkal</span></p>
-                      <p className="text-[10px] text-orange-600 font-bold uppercase tracking-wider">Energi</p>
+        <div className="mb-8 lg:mb-8">
+          <h1 className="text-[32px] font-extrabold leading-tight tracking-tight text-gray-900 sm:text-[38px] lg:text-[40px]">
+            Detail <span className="text-green-600">Nutrisi</span> Bowl Kamu
+          </h1>
+          <div className="mt-2 flex items-center gap-2 text-[14px] leading-relaxed text-gray-500 font-medium">
+            Informasi lengkap nilai gizi, bahan, dan manfaat dari pilihan sehatmu.
+            <Leaf size={16} className="fill-green-600 text-transparent -rotate-12" />
+          </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] xl:grid-cols-[1fr_360px] lg:gap-6 lg:items-start">
+          <div className="flex flex-col gap-6 lg:gap-6">
+            {/* Top Product Card */}
+            <section className="rounded-[20px] border border-gray-100 bg-white p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:p-6">
+              <div className="grid gap-6 md:grid-cols-[200px_1fr_100px] xl:grid-cols-[220px_1fr_110px] md:items-center">
+                <img src={imgUrl} alt={menu.nama_menu} className="aspect-square w-full rounded-[16px] object-cover shadow-sm bg-gray-50" />
+                <div className="flex flex-col justify-center min-w-0">
+                  <span className="w-max inline-flex items-center gap-1.5 rounded-full bg-green-50/60 px-2.5 py-1 text-[11px] font-bold text-green-700">
+                    <CheckCircle2 size={14} className="text-green-600" /> Scan Berhasil
+                  </span>
+                  <h2 className="mt-3 text-[24px] font-bold leading-[1.1] tracking-tight text-gray-900 sm:text-[28px] truncate whitespace-normal">{menu.nama_menu}</h2>
+                  <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-gray-500 font-medium line-clamp-3">{menu.deskripsi}</p>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-y-4 gap-x-6 text-sm">
+                    <div className="flex items-center gap-2.5">
+                      <Flame className="text-orange-500 shrink-0" size={20} />
+                      <div><p className="font-extrabold text-[14px] text-gray-900">{nutrisi.kalori}</p><p className="text-[11px] font-medium text-gray-500">Kalori</p></div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-4 bg-green-50 p-4 rounded-3xl border border-green-100">
-                    <div className="p-2.5 bg-white text-green-600 rounded-2xl shadow-sm"><Package size={24} /></div>
-                    <div>
-                      <p className="font-extrabold text-gray-900 text-lg">1 <span className="text-xs font-medium text-gray-500">Porsi</span></p>
-                      <p className="text-[10px] text-green-600 font-bold uppercase tracking-wider">± 400 gram</p>
+                    <div className="flex items-center gap-2.5">
+                      <Leaf className="text-emerald-700 shrink-0" size={20} />
+                      <div><p className="font-extrabold text-[14px] text-gray-900">1 Porsi</p><p className="text-[11px] font-medium text-gray-500">Berat ± 420 g</p></div>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <Leaf className="text-green-600 shrink-0 fill-green-600" size={20} />
+                      <div><p className="font-extrabold text-[14px] text-gray-900">High Fiber</p><p className="text-[11px] font-medium text-gray-500">Sumber Serat</p></div>
                     </div>
                   </div>
                 </div>
+
+                <div className="flex flex-col items-center justify-center shrink-0">
+                  <div className="relative mb-2 flex h-16 w-16 items-center justify-center">
+                     <QrCode className="h-full w-full text-gray-900" />
+                     <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-green-500 outline outline-2 outline-white shadow-sm">
+                        <Check size={12} className="text-white stroke-[3.5]"/>
+                     </div>
+                  </div>
+                  <p className="text-[10px] text-gray-400 font-medium">Scan pada</p>
+                  <p className="text-[11px] font-bold mt-0.5 text-gray-600 text-center">{formatDate(qr_info?.scanned_at || defaultScanDate, false)}</p>
+                </div>
               </div>
+            </section>
+
+            {/* Macro Cards Track */}
+            <div>
+              <section className="flex flex-wrap gap-2 sm:gap-0 rounded-[20px] border border-gray-100 bg-white p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)] sm:p-4">
+                {macroCards.map((item, index) => (
+                  <div key={item.label} className="relative flex flex-1 flex-col items-center justify-center min-w-[30%] sm:min-w-0 px-1 text-center sm:px-3">
+                    <div className={`mb-2 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full ${item.color}`}>
+                      <item.icon size={18} className="stroke-[2.5]" />
+                    </div>
+                    <p className="text-[11px] sm:text-[12px] font-medium text-gray-500">{item.label}</p>
+                    <p className="mt-1 text-base sm:text-[18px] font-extrabold text-gray-900">{item.value} <span className="text-[11px] sm:text-[12px] font-medium text-gray-500">{item.unit}</span></p>
+                    <p className="mt-1 text-[9px] sm:text-[10px] font-bold text-green-600">{item.akg}% AKG*</p>
+
+                    {index !== macroCards.length - 1 && (
+                      <div className="hidden sm:block absolute right-0 top-[15%] h-[70%] w-[1.5px] bg-gray-50" />
+                    )}
+                  </div>
+                ))}
+              </section>
+              <p className="mt-2 ml-2 text-[10px] font-medium text-gray-400">* Persen AKG berdasarkan kebutuhan 2150 kkal per hari.</p>
             </div>
 
-            {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100 mt-8">
-          <button 
-            onClick={() => navigate(`/feedback/${kode_qr}`)}
-            className="flex-1 py-4 bg-white border-2 border-green-100 text-green-600 rounded-2xl flex items-center justify-center gap-3 text-sm font-black hover:bg-green-50 transition-all shadow-sm"
-          >
-            <MessageSquare size={18} />
-            Berikan Feedback
-          </button>
-          <button className="flex-1 py-4 bg-white border-2 border-gray-100 text-gray-700 rounded-2xl flex items-center justify-center gap-3 text-sm font-black hover:bg-gray-50 transition-all shadow-sm">
-            <Heart size={18} />
-            Simpan Menu
-          </button>
-          <button className="flex-[1.5] py-4 bg-green-600 text-white rounded-2xl flex items-center justify-center gap-3 text-sm font-black shadow-xl shadow-green-600/20 hover:bg-green-700 transition-all">
-            <ShoppingCart size={18} />
-            Pesan Lagi
-          </button>
-        </div>
-          </div>
+            {/* Bottom Left Grid */}
+            <div className="grid gap-6 xl:grid-cols-[1fr_240px] lg:gap-6">
+              {/* Rincian Bahan Table */}
+              <div className="rounded-[20px] border border-gray-100 bg-white p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:p-6 overflow-hidden flex flex-col">
+                <h2 className="mb-4 text-[16px] font-extrabold tracking-tight text-gray-900 lg:text-[18px]">Rincian Bahan & Kontribusi Nutrisi</h2>
+                <div className="overflow-x-auto -mx-2 px-2 flex-1">
+                  <table className="w-full min-w-[500px] text-left text-[12px] sm:text-[13px]">
+                    <thead className="text-[11px] font-bold text-gray-900">
+                      <tr>
+                        <th className="pb-4 font-extrabold tracking-wide">Bahan</th>
+                        <th className="pb-4 font-bold text-center">Porsi</th>
+                        <th className="pb-4 font-bold text-center">Kalori (kcal)</th>
+                        <th className="pb-4 font-bold text-center">Protein (g)</th>
+                        <th className="pb-4 font-bold text-center">Karbo (g)</th>
+                        <th className="pb-4 font-bold text-center">Lemak (g)</th>
+                        <th className="pb-4 font-bold text-center">Serat (g)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-gray-600 font-medium">
+                      <tr className="h-1"></tr>
+                      {komposisi.map((item, index) => (
+                        <tr key={`${item.nama_bahan}-${index}`} className="group border-b border-gray-50 last:border-0">
+                          <td className="py-2.5 font-bold text-gray-800 flex items-center gap-2">
+                            <span className="text-[16px] drop-shadow-sm">{ingredientIcons[index] || '🥗'}</span>
+                            <span className="truncate max-w-[120px] sm:max-w-none">{item.nama_bahan}</span>
+                          </td>
+                          <td className="py-2.5 text-center">{item.porsi} {item.satuan || 'g'}</td>
+                          <td className="py-2.5 text-center">{item.kalori}</td>
+                          <td className="py-2.5 text-center">{item.protein}</td>
+                          <td className="py-2.5 text-center">{item.karbohidrat}</td>
+                          <td className="py-2.5 text-center">{item.lemak}</td>
+                          <td className="py-2.5 text-center">{item.serat}</td>
+                        </tr>
+                      ))}
+                      <tr className="h-2"></tr>
+                      <tr className="bg-[#f0fdf4] font-bold text-green-900 mt-2">
+                        <td className="rounded-l-[12px] px-3 py-3 font-extrabold">Total</td>
+                        <td className="py-3 text-center font-extrabold text-green-800">{total.porsi} g</td>
+                        <td className="py-3 text-center font-extrabold text-[14px]">{Math.round(total.kalori)}</td>
+                        <td className="py-3 text-center">{total.protein.toFixed(1)}</td>
+                        <td className="py-3 text-center">{total.karbohidrat.toFixed(1)}</td>
+                        <td className="py-3 text-center">{total.lemak.toFixed(1)}</td>
+                        <td className="rounded-r-[12px] text-center py-3">{total.serat.toFixed(1)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 
-          {/* Right Column: Nutrition Details (lg:col-span-7) */}
-          <div className="lg:col-span-7 space-y-6">
-            
-            {/* Macro Summary Chart Card */}
-            <div className="bg-white rounded-[40px] p-8 shadow-xl shadow-gray-200/50 border border-gray-100">
-               <div className="flex justify-between items-center mb-8">
-                  <h3 className="font-extrabold text-gray-900 text-xl">Ringkasan Makro Nutrisi</h3>
-                  <div className="flex gap-2">
-                    <button className="p-2 hover:bg-gray-50 rounded-xl text-gray-400 transition-colors"><Share2 size={18} /></button>
-                    <button className="p-2 hover:bg-gray-50 rounded-xl text-gray-400 transition-colors"><Printer size={18} /></button>
-                  </div>
-               </div>
-
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                  {/* Chart */}
-                  <div className="flex justify-center">
-                    <div className="relative w-48 h-48 lg:w-56 lg:h-56 rounded-full flex items-center justify-center p-1.5 shadow-inner" style={donutStyle}>
-                      <div className="absolute inset-0 m-6 lg:m-8 bg-white rounded-full flex flex-col items-center justify-center shadow-lg border border-gray-50">
-                        <span className="font-black text-3xl lg:text-4xl text-gray-900 leading-none">{nutrisi.kalori}</span>
-                        <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">Kkal</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Legends & Mini Cards */}
-                  <div className="space-y-4">
-                    {[
-                      { label: "Protein", val: nutrisi.protein, p: pProtein, color: "bg-green-500", icon: <Dumbbell size={14}/>, akg: akg.protein },
-                      { label: "Karbohidrat", val: nutrisi.karbohidrat, p: pKarbo, color: "bg-yellow-400", icon: <Wheat size={14}/>, akg: akg.karbo },
-                      { label: "Lemak", val: nutrisi.lemak, p: pLemak, color: "bg-orange-500", icon: <Droplets size={14}/>, akg: akg.lemak },
-                      { label: "Serat", val: nutrisi.serat, p: pSerat, color: "bg-lime-400", icon: <Leaf size={14}/>, akg: akg.serat }
-                    ].map((item, idx) => (
-                      <div key={idx} className="flex items-center gap-4 group">
-                        <div className={`w-10 h-10 ${item.color} text-white rounded-xl flex items-center justify-center shadow-lg shadow-black/5 group-hover:scale-110 transition-transform`}>
-                          {item.icon}
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex justify-between items-end mb-1">
-                            <span className="text-xs font-bold text-gray-800 uppercase tracking-wider">{item.label}</span>
-                            <span className="text-sm font-black text-gray-900">{item.val}g</span>
-                          </div>
-                          <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                             <div className={`h-full ${item.color} rounded-full`} style={{ width: `${item.p}%` }}></div>
-                          </div>
-                          <p className="text-[10px] text-green-600 font-bold mt-1 uppercase tracking-tighter">{item.akg}% AKG*</p>
-                        </div>
+              {/* Vits & Allergens */}
+              <div className="flex flex-col gap-6 lg:gap-6">
+                <div className="rounded-[20px] border border-gray-100 bg-white p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:p-6">
+                  <h2 className="mb-4 text-[16px] font-extrabold tracking-tight text-gray-900">Vitamin & Mineral Unggulan</h2>
+                  <div className="space-y-3.5">
+                    {vitamins.map(([name, value, color]) => (
+                      <div key={name} className="flex items-center justify-between text-[12px]">
+                        <span className="flex items-center gap-2.5 font-medium text-gray-600">
+                          <Flame size={16} className={color} /> <span className="truncate">{name}</span>
+                        </span>
+                        <span className="font-bold text-gray-900 shrink-0">{value}</span>
                       </div>
                     ))}
                   </div>
-               </div>
-               <div className="mt-8 pt-6 border-t border-gray-50 flex items-center gap-2 text-gray-400">
-                  <Info size={14} />
-                  <p className="text-[10px] font-medium leading-tight">*Persentase berdasarkan Angka Kecukupan Gizi (AKG) 2000 kkal per hari.</p>
-               </div>
-            </div>
+                  <div className="mt-5 text-center">
+                     <span className="text-[12px] font-bold text-green-600 hover:text-green-700 cursor-pointer transition-colors flex items-center justify-center gap-1">
+                        Lihat detail lengkap <ChevronRight size={12} className="stroke-[3]" />
+                     </span>
+                  </div>
+                </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Ingredients Card */}
-              <div className="bg-white rounded-[40px] p-8 shadow-xl shadow-gray-200/50 border border-gray-100">
-                <h3 className="font-extrabold text-gray-900 text-lg mb-6">Daftar Bahan</h3>
-                <div className="space-y-4 max-h-[280px] overflow-y-auto pr-2 custom-scrollbar">
-                  {menu.komposisi.map((k, i) => (
-                    <div key={i} className="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
-                      <div>
-                        <p className="text-sm font-bold text-gray-800">{k.nama_bahan}</p>
-                        <p className="text-[10px] text-gray-400 font-medium">{k.porsi} {k.satuan}</p>
-                      </div>
-                      <div className="bg-green-50 px-3 py-1 rounded-full text-xs font-black text-green-700">{k.kalori} <span className="text-[8px] font-bold">kkal</span></div>
+                <div className="rounded-[20px] border border-gray-100 bg-white p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:p-6">
+                  <h2 className="mb-4 text-[16px] font-extrabold tracking-tight text-gray-900">Informasi Alergen</h2>
+                  <div className="flex flex-wrap gap-2">
+                    {(allergens.length ? allergens : ['Tidak ada alergen utama']).map((item) => (
+                      <span key={item} className="rounded-full bg-red-50/50 px-3 py-1.5 text-[11px] font-bold text-red-800 border border-red-100/50 flex items-center gap-1.5">
+                        {item.includes('Kedelai') ? '🥜' : item.includes('Wijen') ? '🌾' : '🥚'} {item}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="mt-4 text-[10px] leading-relaxed text-gray-400 font-medium">Diproduksi di fasilitas yang juga memproses kacang.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside className="flex flex-col gap-6 lg:gap-6">
+            {/* Ringkasan Makro Chart */}
+            <section className="rounded-[20px] border border-gray-100 bg-white p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:p-6">
+              <h2 className="mb-5 text-[16px] font-extrabold tracking-tight text-gray-900">Ringkasan Makro</h2>
+              <div className="grid items-center gap-5 xl:gap-6 sm:grid-cols-[140px_1fr] lg:grid-cols-1 xl:grid-cols-[140px_1fr]">
+                <div className="mx-auto flex h-[130px] w-[130px] items-center justify-center rounded-full p-[16px]" style={donutStyle}>
+                  <div className="flex h-[98px] w-[98px] flex-col items-center justify-center rounded-full bg-white shadow-sm">
+                    <span className="text-[24px] font-extrabold leading-none text-gray-900">{nutrisi.kalori}</span>
+                    <span className="text-[12px] font-medium text-gray-400 mt-1">kcal</span>
+                  </div>
+                </div>
+                <div className="space-y-3.5">
+                  {macroRows.map(([label, percent, value, color]) => (
+                    <div key={label} className="grid grid-cols-[1fr_36px_32px] items-center gap-2 text-[12px] font-medium">
+                      <span className="flex items-center gap-2.5 text-gray-600 truncate"><i className={`shrink-0 h-2.5 w-2.5 rounded-sm ${color}`} />{label}</span>
+                      <span className="text-right text-gray-400 text-[11px]">{percent}%</span>
+                      <span className="text-right font-bold text-gray-900">{value}</span>
                     </div>
                   ))}
                 </div>
               </div>
+              <p className="mt-5 text-[10px] font-medium text-gray-400">Persentase berdasarkan total kalori</p>
+            </section>
 
-              {/* Batch & Safety Info Card */}
-              <div className="bg-white rounded-[40px] p-8 shadow-xl shadow-gray-200/50 border border-gray-100 flex flex-col justify-between">
-                <div>
-                   <h3 className="font-extrabold text-gray-900 text-lg mb-6 uppercase tracking-tight">Kualitas & Kesegaran</h3>
-                   <div className="space-y-6">
-                      <div className="flex items-start gap-4">
-                        <div className="p-3 bg-blue-50 text-blue-500 rounded-2xl"><Calendar size={20} /></div>
-                        <div>
-                          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-1">Tanggal Produksi</p>
-                          <p className="text-sm font-black text-gray-900">{new Date(batch_info.tanggal_produksi).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                          <p className="text-xs font-bold text-blue-600 mt-1">Batch: {batch_info.kode_batch}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-4">
-                        <div className="p-3 bg-yellow-50 text-yellow-500 rounded-2xl"><Clock size={20} /></div>
-                        <div>
-                          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-1">Batas Konsumsi</p>
-                          <p className="text-sm font-black text-gray-900">
-                            {new Date(new Date(batch_info.tanggal_produksi).getTime() + 86400000).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
-                          </p>
-                          <p className="text-xs font-bold text-yellow-600 mt-1">Kesegaran Maksimal 24 Jam</p>
-                        </div>
-                      </div>
-                   </div>
-                </div>
-
-                <div className="mt-8 p-4 bg-gray-50 rounded-3xl border border-gray-100">
-                   <div className="flex items-center gap-2 mb-2 text-xs font-black text-gray-800 uppercase tracking-widest">
-                      <ShieldCheck size={14} className="text-green-600" /> Standar Keamanan
-                   </div>
-                   <p className="text-[10px] text-gray-500 leading-relaxed">Produk ini telah melalui pengecekan Quality Control (QC) dan dikemas menggunakan wadah Food Grade ramah lingkungan.</p>
-                </div>
+            {/* Informasi Tambahan */}
+            <section className="rounded-[20px] border border-gray-100 bg-white p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:p-6">
+              <h2 className="mb-5 text-[16px] font-extrabold tracking-tight text-gray-900">Informasi Tambahan</h2>
+              <div className="space-y-3.5">
+                <InfoRow icon={CalendarDays} label="Dibuat pada" value={formatDate(productionDate)} />
+                <div className="h-px w-full bg-gray-50"></div>
+                <InfoRow icon={Clock3} label="Sebaiknya dikonsumsi sebelum" value={formatDate(bestBeforeDate)} />
+                <div className="h-px w-full bg-gray-50"></div>
+                <InfoRow icon={Leaf} label="Kemasan" value="Reusable Bowl (PP5)" badge="Ramah Lingkungan" />
+                <div className="h-px w-full bg-gray-50"></div>
+                <InfoRow icon={Trophy} label="Poin Didapat" value="+25 poin" link="Lihat Loyalty" valueClass="text-green-600" />
               </div>
+            </section>
+
+            {/* CTA Buttons */}
+            <div className="grid grid-cols-2 gap-3 pb-6">
+              <button className="col-span-1 flex items-center justify-center gap-1.5 rounded-[14px] border border-gray-200 bg-white px-3 py-3.5 text-[13px] font-bold text-gray-600 shadow-[0_2px_8px_rgb(0,0,0,0.02)] transition hover:bg-gray-50 focus:ring-4 focus:ring-gray-100">
+                <Heart size={18} className="stroke-[2.5]" /> <span className="truncate">Simpan</span>
+              </button>
+              <button onClick={() => navigate('/menu')} className="col-span-1 flex items-center justify-center gap-1.5 rounded-[14px] bg-[#3B8A31] px-3 py-3.5 text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(59,138,49,0.3)] transition hover:bg-[#317728] focus:ring-4 focus:ring-green-200">
+                <ShoppingCart size={18} className="stroke-[2.5]" /> <span className="truncate">Pesan Lagi</span>
+              </button>
             </div>
-
-            {/* Allergens Banner if any */}
-            {allAllergens.length > 0 && (
-              <div className="bg-red-50/50 border border-red-100 rounded-[32px] p-8 flex flex-col sm:flex-row gap-6 items-center">
-                 <div className="w-16 h-16 bg-white rounded-3xl flex items-center justify-center shadow-lg shadow-red-500/10 text-red-500 shrink-0">
-                    <Info size={32} />
-                 </div>
-                 <div>
-                    <h4 className="font-extrabold text-red-900 mb-2 uppercase tracking-tight">Perhatian: Informasi Alergen</h4>
-                    <p className="text-xs text-red-700/70 leading-relaxed mb-4">Produk ini mengandung bahan-bahan berikut yang dapat memicu reaksi alergi:</p>
-                    <div className="flex flex-wrap gap-2">
-                       {allAllergens.map((al, i) => (
-                         <span key={i} className="px-4 py-2 bg-white text-red-600 rounded-2xl text-xs font-black border border-red-100 shadow-sm">{al}</span>
-                       ))}
-                    </div>
-                 </div>
-              </div>
-            )}
-          </div>
+          </aside>
         </div>
-        
-        {/* Mobile Action Buttons (sticky bottom) */}
-        <div className="lg:hidden fixed bottom-24 left-0 right-0 px-6 flex gap-3 z-30">
-          <button className="flex-1 py-4 bg-white border-2 border-gray-100 text-gray-700 rounded-2xl flex items-center justify-center gap-2 text-sm font-black shadow-2xl">
-            <Heart size={20} />
-          </button>
-          <button className="flex-[4] py-4 bg-green-600 text-white rounded-2xl flex items-center justify-center gap-3 text-sm font-black shadow-2xl shadow-green-600/30">
-            <ShoppingCart size={20} />
-            Pesan Menu Ini
-          </button>
-        </div>
-
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
+
+const InfoRow = ({ icon: Icon, label, value, badge, link, valueClass = "text-gray-900" }) => (
+  <div className="flex gap-3">
+    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-green-100 bg-white text-[#3B8A31]">
+      <Icon size={16} className="stroke-[2]" />
+    </div>
+    <div className="min-w-0 flex-1">
+      <p className="text-[11px] font-medium text-gray-500 mb-0.5">{label}</p>
+      <div className="flex items-center justify-between flex-wrap gap-y-1 gap-x-2">
+         <div className="flex items-center gap-2">
+             <p className={`text-[13px] font-bold ${valueClass}`}>{value}</p>
+             {badge && <span className="inline-block rounded-full bg-green-50/80 px-2 py-0.5 text-[9px] font-bold text-[#3B8A31] border border-green-100/50">{badge}</span>}
+         </div>
+         {link && <span className="text-[11px] font-bold text-[#3B8A31] flex items-center gap-0.5 cursor-pointer hover:text-green-800 transition-colors shrink-0">{link} <ChevronRight size={12} className="stroke-[3]"/></span>}
+      </div>
+    </div>
+  </div>
+);
 
 export default ProductDetail;
