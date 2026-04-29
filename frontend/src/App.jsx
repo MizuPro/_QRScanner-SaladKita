@@ -5,6 +5,12 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import Login from './pages/public/Login';
 import Dashboard from './pages/admin/Dashboard';
 
+import MenuList from './pages/admin/Menu/MenuList';
+import MenuForm from './pages/admin/Menu/MenuForm';
+import MenuDetail from './pages/admin/Menu/MenuDetail';
+import BahanBakuList from './pages/admin/BahanBaku/BahanBakuList';
+import BahanBakuForm from './pages/admin/BahanBaku/BahanBakuForm';
+
 function App() {
   return (
     <BrowserRouter>
@@ -26,9 +32,16 @@ function App() {
             <Route index element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             
-            {/* Placeholders for other pages to be created in phase 4 */}
-            <Route path="menu" element={<div className="p-4">Halaman Menu (Segera)</div>} />
-            <Route path="bahan" element={<div className="p-4">Halaman Bahan Baku (Segera)</div>} />
+            {/* Bahan Baku Routes */}
+            <Route path="bahan" element={<BahanBakuList />} />
+            <Route path="bahan/tambah" element={<BahanBakuForm />} />
+            <Route path="bahan/edit/:id" element={<BahanBakuForm />} />
+
+            {/* Menu Routes */}
+            <Route path="menu" element={<MenuList />} />
+            <Route path="menu/tambah" element={<MenuForm />} />
+            <Route path="menu/edit/:id" element={<MenuForm />} />
+            <Route path="menu/detail/:id" element={<MenuDetail />} />
             <Route path="batch" element={<div className="p-4">Halaman Batch Produksi (Segera)</div>} />
             <Route path="qr" element={<div className="p-4">Halaman QR Code (Segera)</div>} />
             <Route path="feedback" element={<div className="p-4">Halaman Feedback (Segera)</div>} />

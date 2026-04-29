@@ -89,7 +89,7 @@ _QRScanner-SaladKita/               ← Root repository
    - Setup environment variables (.env)
 
 3. **Setup Database**
-   - Buat database PostgreSQL (bisa pakai Supabase)
+   - Buat database SQLite lokal (menggunakan file .db)
    - Setup koneksi database dari backend (menggunakan Prisma ORM)
    - Buat file konfigurasi database
 
@@ -212,7 +212,7 @@ _QRScanner-SaladKita/               ← Root repository
    - Tabel daftar bahan, form tambah/edit, search & filter
 
 5. **Upload Foto Produk**
-   - Setup storage (Supabase Storage), endpoint upload, integrasi di form menu
+   - Setup storage lokal menggunakan `multer`, endpoint upload, integrasi di form menu
 
 ### Output fase ini:
 - Admin bisa CRUD menu dengan komposisi dan kalkulasi nutrisi otomatis
@@ -847,8 +847,8 @@ _QRScanner-SaladKita/               ← Root repository
 | Backend | Node.js + Express |
 | ORM | Prisma |
 | Auth | JWT + bcrypt |
-| Database | PostgreSQL (Supabase) |
-| Storage | Supabase Storage |
+| Database | SQLite |
+| Storage | Local Storage (Multer) |
 | Deploy FE | Vercel |
 | Deploy BE | Railway / Render |
 | PWA | Vite PWA Plugin |

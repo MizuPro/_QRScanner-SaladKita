@@ -26,8 +26,13 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Salad Kita API is running' });
 });
 
+// Serve static files (uploads)
+app.use('/uploads', express.static('uploads'));
+
 // Routes
 app.use('/api/auth', require('./src/routes/authRoutes'));
+app.use('/api/bahan', require('./src/routes/bahanBakuRoutes'));
+app.use('/api/menu', require('./src/routes/menuRoutes'));
 
 // Error Handler
 app.use(errorHandler);
