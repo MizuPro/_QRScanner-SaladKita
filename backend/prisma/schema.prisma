@@ -1,0 +1,300 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  STAFF_OPERASIONAL
+  AHLI_GIZI
+  OWNER
+}
+
+enum MenuStatus {
+  AKTIF
+  NONAKTIF
+}
+
+enum QRStatus {
+  DRAFT
+  AKTIF
+  EXPIRED
+  NONAKTIF
+}
+
+model User {
+  id         String   @id @default(uuid())
+  nama       String
+  email      String   @unique
+  password   String
+  role       Role     @default(STAFF_OPERASIONAL)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  qr_codes QRCode[]
+
+  @@map("users")
+}
+
+model Menu {
+  id          String     @id @default(uuid())
+  nama_menu   String
+  deskripsi   String?    @db.Text
+  kategori    String?
+  harga       Int
+  foto_produk String?
+  status_menu MenuStatus @default(AKTIF)
+  created_at  DateTime   @default(now())
+  updated_at  DateTime   @updatedAt
+
+  komposisi      KomposisiMenu[]
+  batch_produksi BatchProduksi[]
+  qr_codes       QRCode[]
+  order_items    OrderItem[]
+
+  @@map("menu")
+}
+
+model BahanBaku {
+  id                     String   @id @default(uuid())
+  nama_bahan             String
+  kategori_bahan         String?
+  satuan                 String
+  kalori_per_satuan      Float    @default(0)
+  protein_per_satuan     Float    @default(0)
+  karbohidrat_per_satuan Float    @default(0)
+  lemak_per_satuan       Float    @default(0)
+  serat_per_satuan       Float    @default(0)
+  gula_per_satuan        Float    @default(0)
+  sodium_per_satuan      Float    @default(0)
+  alergen                String? // e.g. "Kacang, Susu"
+  sumber_bahan           String?
+  updated_at             DateTime @updatedAt
+
+  komposisi KomposisiMenu[]
+
+  @@map("bahan_baku")
+}
+
+model KomposisiMenu {
+  id       String @id @default(uuid())
+  id_menu  String
+  id_bahan String
+  jumlah   Float
+  satuan   String
+
+  menu  Menu      @relation(fields: [id_menu], references: [id], onDelete: Cascade)
+  bahan BahanBaku @relation(fields: [id_bahan], references: [id], onDelete: Restrict)
+
+  @@unique([id_menu, id_bahan])
+  @@map("komposisi_menu")
+}
+
+model BatchProduksi {
+  id                     String   @id @default(uuid())
+  kode_batch             String   @unique
+  id_menu                String
+  tanggal_produksi       DateTime @default(now()) @db.Date
+  jam_produksi           DateTime @default(now()) @db.Time()
+  jumlah_produk          Int
+  pic_produksi           String?
+  status_quality_control String?
+  catatan_qc             String?  @db.Text
+  created_at             DateTime @default(now())
+
+  menu     Menu     @relation(fields: [id_menu], references: [id], onDelete: Restrict)
+  qr_codes QRCode[]
+
+  @@map("batch_produksi")
+}
+
+model QRCode {
+  id               String    @id @default(uuid())
+  kode_qr          String    @unique
+  id_menu          String
+  id_batch         String
+  url_qr           String?
+  status_qr        QRStatus  @default(DRAFT)
+  tanggal_generate DateTime  @default(now())
+  expired_at       DateTime?
+  created_by       String
+
+  menu  Menu          @relation(fields: [id_menu], references: [id], onDelete: Restrict)
+  batch BatchProduksi @relation(fields: [id_batch], references: [id], onDelete: Restrict)
+  user  User          @relation(fields: [created_by], references: [id], onDelete: Restrict)
+
+  feedbacks Feedback[]
+  scan_logs ScanLog[]
+
+  @@map("qr_codes")
+}
+
+model Feedback {
+  id                       String   @id @default(uuid())
+  id_qr                    String
+  rating_rasa              Int // 1-5
+  rating_kesegaran         Int // 1-5
+  rating_porsi             Int // 1-5
+  rating_informasi_nutrisi Int // 1-5
+  komentar                 String?  @db.Text
+  created_at               DateTime @default(now())
+
+  qr_code QRCode @relation(fields: [id_qr], references: [id], onDelete: Cascade)
+
+  @@map("feedback")
+}
+
+model ScanLog {
+  id          String   @id @default(uuid())
+  id_qr       String
+  waktu_scan  DateTime @default(now())
+  device_type String?
+  browser     String?
+  lokasi_umum String?
+  referrer    String?
+
+  qr_code QRCode @relation(fields: [id_qr], references: [id], onDelete: Cascade)
+
+  @@map("scan_logs")
+}
+
+// =============================================
+// FITUR PELANGGAN, LOYALTY, DAN PEMESANAN
+// =============================================
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum LoyaltyType {
+  EARN
+  REDEEM
+}
+
+model Customer {
+  id               String   @id @default(uuid())
+  nama             String
+  email            String   @unique
+  password         String
+  foto_profil      String?
+  preferensi_diet  String? // e.g. "vegetarian, vegan, bebas gluten"
+  alergen_personal String? // e.g. "Kacang, Seafood"
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  loyalty_points     LoyaltyPoint[]
+  wadah_returns      WadahReturn[]
+  klaim_rewards      KlaimReward[]
+  orders             Order[]
+  scan_logs_customer ScanLogCustomer[]
+
+  @@map("customers")
+}
+
+model LoyaltyPoint {
+  id          String      @id @default(uuid())
+  id_customer String
+  poin        Int
+  jenis       LoyaltyType // EARN or REDEEM
+  keterangan  String?
+  created_at  DateTime    @default(now())
+
+  customer Customer @relation(fields: [id_customer], references: [id], onDelete: Cascade)
+
+  @@map("loyalty_points")
+}
+
+model WadahReturn {
+  id           String   @id @default(uuid())
+  id_customer  String
+  jumlah_wadah Int
+  poin_didapat Int
+  tanggal      DateTime @default(now())
+  dicatat_oleh String? // Staff user ID
+
+  customer Customer @relation(fields: [id_customer], references: [id], onDelete: Cascade)
+
+  @@map("wadah_returns")
+}
+
+model Reward {
+  id              String   @id @default(uuid())
+  nama_reward     String
+  deskripsi       String?  @db.Text
+  poin_diperlukan Int
+  stok            Int      @default(0)
+  foto_reward     String?
+  aktif           Boolean  @default(true)
+  created_at      DateTime @default(now())
+
+  klaim_rewards KlaimReward[]
+
+  @@map("rewards")
+}
+
+model KlaimReward {
+  id           String   @id @default(uuid())
+  id_customer  String
+  id_reward    String
+  poin_dipakai Int
+  status       String   @default("PENDING") // PENDING, APPROVED, USED
+  created_at   DateTime @default(now())
+
+  customer Customer @relation(fields: [id_customer], references: [id], onDelete: Cascade)
+  reward   Reward   @relation(fields: [id_reward], references: [id], onDelete: Restrict)
+
+  @@map("klaim_rewards")
+}
+
+model Order {
+  id                String      @id @default(uuid())
+  id_customer       String
+  kode_order        String      @unique
+  status_order      OrderStatus @default(PENDING)
+  total_harga       Int
+  metode_pembayaran String?
+  catatan           String?     @db.Text
+  pickup_time       DateTime?
+  is_custom_bowl    Boolean     @default(false)
+  created_at        DateTime    @default(now())
+  updated_at        DateTime    @updatedAt
+
+  customer    Customer    @relation(fields: [id_customer], references: [id], onDelete: Cascade)
+  order_items OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id            String  @id @default(uuid())
+  id_order      String
+  id_menu       String? // null jika custom bowl
+  jumlah        Int     @default(1)
+  harga_satuan  Int
+  catatan_item  String?
+  custom_detail String? @db.Text // JSON berisi detail custom bowl (base, protein, sayuran, topping, dressing, porsi)
+
+  order Order @relation(fields: [id_order], references: [id], onDelete: Cascade)
+  menu  Menu? @relation(fields: [id_menu], references: [id], onDelete: Restrict)
+
+  @@map("order_items")
+}
+
+model ScanLogCustomer {
+  id          String   @id @default(uuid())
+  id_customer String
+  id_qr       String
+  waktu_scan  DateTime @default(now())
+
+  customer Customer @relation(fields: [id_customer], references: [id], onDelete: Cascade)
+
+  @@map("scan_logs_customer")
+}

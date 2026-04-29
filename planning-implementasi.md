@@ -397,11 +397,14 @@ _QRScanner-SaladKita/               ← Root repository
 | 4 | CRUD Menu & Bahan Baku | 4–5 hari |
 | 5 | Batch Produksi & QR Code Generator | 4–5 hari |
 | 6 | Halaman Publik: Scan & Detail Produk | 4–5 hari |
-| 7 | Feedback & Lokasi Food Truck | 3–4 hari |
-| 8 | Scan Analytics & Dashboard Ringkasan | 3–4 hari |
-| 9 | PWA, Optimasi & Keamanan | 3–4 hari |
-| 10 | Testing, Deployment & Dokumentasi | 3–5 hari |
-| **Total** | **MVP Lengkap** | **~30–42 hari** |
+| 7 | Login Pelanggan & Profil | 3–4 hari |
+| 8 | Program Loyalitas & Pengembalian Wadah | 4–5 hari |
+| 9 | Custom Bowl & Pemesanan Online | 5–7 hari |
+| 10 | Feedback & Lokasi Food Truck | 3–4 hari |
+| 11 | Scan Analytics & Dashboard Ringkasan | 3–4 hari |
+| 12 | PWA, Optimasi & Keamanan | 3–4 hari |
+| 13 | Testing, Deployment & Dokumentasi | 3–5 hari |
+| **Total** | **MVP Lengkap** | **~41–55 hari** |
 
 ---
 
@@ -409,10 +412,7 @@ _QRScanner-SaladKita/               ← Root repository
 
 | Fase | Fitur | Prioritas |
 |------|-------|-----------|
-| 11 | Login Pelanggan & Profil | Medium |
-| 12 | Program Loyalitas Pengembalian Wadah | Medium |
-| 13 | Pemesanan Online | High |
-| 14 | Pembayaran Digital | High |
+| 14 | Pembayaran Digital (Midtrans) | High |
 | 15 | Rekomendasi Menu Personal | Medium |
 | 16 | Integrasi WhatsApp Notifikasi | Medium |
 | 17 | Integrasi Google Maps Interaktif | Low |
