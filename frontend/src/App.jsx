@@ -31,7 +31,12 @@ function App() {
         {/* Public Routes with Mobile Layout */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/menu" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Menu (Fase 9)</div>} />
           <Route path="/scan" element={<Scanner />} />
+          <Route path="/edukasi" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Edukasi (Fase 11)</div>} />
+          <Route path="/loyalty" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Loyalty (Fase 10)</div>} />
+          <Route path="/tentang" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Tentang Kami</div>} />
+          <Route path="/akun" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Akun</div>} />
           <Route path="/product/:kode_qr" element={<ProductDetail />} />
           <Route path="/feedback/:kode_qr" element={<FeedbackForm />} />
           <Route path="/lokasi" element={<LokasiFoodTruck />} />
