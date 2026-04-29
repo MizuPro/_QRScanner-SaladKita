@@ -5,10 +5,15 @@ const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const errorHandler = require('./src/middlewares/errorHandler');
 
+const path = require('path');
 const app = express();
 
 // Middlewares
-app.use(helmet());
+// Matikan CSP dan CORP di helmet untuk development agar gambar lokal tidak terblokir oleh beda port (frontend 5173 vs backend 3000)
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginResourcePolicy: false,
+}));
 app.use(cors());
 app.use(morgan('dev'));
 app.use(express.json());
@@ -27,7 +32,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // Serve static files (uploads)
-app.use('/uploads', express.static('uploads'));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Routes
 app.use('/api/auth', require('./src/routes/authRoutes'));
