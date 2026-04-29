@@ -24,6 +24,7 @@ import FeedbackForm from './pages/public/FeedbackForm';
 import LokasiFoodTruck from './pages/public/LokasiFoodTruck';
 import BuatBowl from './pages/public/BuatBowl';
 import MenuPublic from './pages/public/MenuPublic';
+import Loyalty from './pages/public/Loyalty';
 import PublicLayout from './components/layouts/PublicLayout';
 
 function App() {
@@ -37,7 +38,7 @@ function App() {
           <Route path="/menu/buat-bowl" element={<BuatBowl />} />
           <Route path="/scan" element={<Scanner />} />
           <Route path="/edukasi" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Edukasi (Fase 11)</div>} />
-          <Route path="/loyalty" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Loyalty (Fase 10)</div>} />
+          <Route path="/loyalty" element={<Loyalty />} />
           <Route path="/tentang" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Tentang Kami</div>} />
           <Route path="/akun" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Akun</div>} />
           <Route path="/product/:kode_qr" element={<ProductDetail />} />

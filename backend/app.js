@@ -39,6 +39,7 @@ app.use('/api/auth', require('./src/routes/authRoutes'));
 app.use('/api/bahan', require('./src/routes/bahanBakuRoutes'));
 app.use('/api/bowl', require('./src/routes/bowlRoutes'));
 app.use('/api/menu', require('./src/routes/menuRoutes'));
+app.use('/api/loyalty', require('./src/routes/loyaltyRoutes'));
 app.use('/api/batch', require('./src/routes/batchRoutes'));
 app.use('/api/qr', require('./src/routes/qrRoutes'));
 app.use('/api/scan', require('./src/routes/scanRoutes'));
