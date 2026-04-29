@@ -15,15 +15,21 @@ import BatchList from './pages/admin/Batch/BatchList';
 import BatchForm from './pages/admin/Batch/BatchForm';
 import BatchDetail from './pages/admin/Batch/BatchDetail';
 
+import LandingPage from './pages/public/LandingPage';
+import Scanner from './pages/public/Scanner';
+import ProductDetail from './pages/public/ProductDetail';
+import PublicLayout from './components/layouts/PublicLayout';
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Routes */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        
-        {/* Scan Routes (For phase 5 later) */}
-        <Route path="/scan" element={<div className="p-8 text-center">Scan QR Page Placeholder</div>} />
+        {/* Public Routes with Mobile Layout */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/scan" element={<Scanner />} />
+          <Route path="/product/:kode_qr" element={<ProductDetail />} />
+        </Route>
 
         {/* Auth Routes */}
         <Route element={<AuthLayout />}>
