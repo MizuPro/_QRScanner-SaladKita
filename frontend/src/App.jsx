@@ -22,6 +22,8 @@ import Scanner from './pages/public/Scanner';
 import ProductDetail from './pages/public/ProductDetail';
 import FeedbackForm from './pages/public/FeedbackForm';
 import LokasiFoodTruck from './pages/public/LokasiFoodTruck';
+import BuatBowl from './pages/public/BuatBowl';
+import MenuPublic from './pages/public/MenuPublic';
 import PublicLayout from './components/layouts/PublicLayout';
 
 function App() {
@@ -31,7 +33,8 @@ function App() {
         {/* Public Routes with Mobile Layout */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<LandingPage />} />
-          <Route path="/menu" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Menu (Fase 9)</div>} />
+          <Route path="/menu" element={<MenuPublic />} />
+          <Route path="/menu/buat-bowl" element={<BuatBowl />} />
           <Route path="/scan" element={<Scanner />} />
           <Route path="/edukasi" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Edukasi (Fase 11)</div>} />
           <Route path="/loyalty" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Loyalty (Fase 10)</div>} />

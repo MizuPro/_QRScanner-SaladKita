@@ -3,12 +3,15 @@ const router = express.Router();
 const bahanBakuController = require('../controllers/bahanBakuController');
 const { protect, authorize } = require('../middlewares/authMiddleware');
 
-// Semua rute bahan baku butuh auth dan min role Ahli Gizi / Admin
+// Get all bahan (Public)
+router.route('/')
+  .get(bahanBakuController.getAllBahanBaku);
+
+// Semua rute bahan baku lainnya butuh auth dan min role Ahli Gizi / Admin
 router.use(protect);
 router.use(authorize('ADMIN', 'AHLI_GIZI'));
 
 router.route('/')
-  .get(bahanBakuController.getAllBahanBaku)
   .post(bahanBakuController.createBahanBaku);
 
 router.route('/:id')
