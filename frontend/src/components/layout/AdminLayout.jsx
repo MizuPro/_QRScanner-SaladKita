@@ -10,7 +10,8 @@ import {
   MessageSquare, 
   LogOut,
   Menu as MenuIcon,
-  X
+  X,
+  MapPin
 } from 'lucide-react';
 
 const AdminLayout = () => {
@@ -25,6 +26,7 @@ const AdminLayout = () => {
     { name: 'Batch Produksi', href: '/admin/batch', icon: Package },
     { name: 'QR Code', href: '/admin/qr', icon: QrCode },
     { name: 'Feedback', href: '/admin/feedback', icon: MessageSquare },
+    { name: 'Lokasi Food Truck', href: '/admin/lokasi', icon: MapPin },
   ];
 
   const handleLogout = () => {

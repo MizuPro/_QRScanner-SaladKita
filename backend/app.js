@@ -41,6 +41,8 @@ app.use('/api/menu', require('./src/routes/menuRoutes'));
 app.use('/api/batch', require('./src/routes/batchRoutes'));
 app.use('/api/qr', require('./src/routes/qrRoutes'));
 app.use('/api/scan', require('./src/routes/scanRoutes'));
+app.use('/api/feedback', require('./src/routes/feedbackRoutes'));
+app.use('/api/lokasi', require('./src/routes/lokasiRoutes'));
 
 // Error Handler
 app.use(errorHandler);

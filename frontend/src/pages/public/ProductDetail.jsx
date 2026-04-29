@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, QrCode, Flame, Dumbbell, Droplets, Wheat, Leaf, Heart, ShoppingCart, Calendar, Clock, Package, Info, Share2, Printer, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, QrCode, Flame, Dumbbell, Droplets, Wheat, Leaf, Heart, ShoppingCart, Calendar, Clock, Package, Info, Share2, Printer, ShieldCheck, MessageSquare } from 'lucide-react';
 import { scanService } from '../../services/scanService';
 
 const ProductDetail = () => {
@@ -142,17 +142,24 @@ const ProductDetail = () => {
               </div>
             </div>
 
-            {/* Desktop Quick Actions */}
-            <div className="hidden lg:flex gap-4">
-               <button className="flex-1 bg-white border-2 border-gray-100 text-gray-700 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-gray-50 transition-all">
-                 <Heart size={20} />
-                 Simpan Menu
-               </button>
-               <button className="flex-[1.5] bg-green-600 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-3 shadow-xl shadow-green-600/20 hover:bg-green-700 transition-all">
-                 <ShoppingCart size={20} />
-                 Pesan Lagi
-               </button>
-            </div>
+            {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100 mt-8">
+          <button 
+            onClick={() => navigate(`/feedback/${kode_qr}`)}
+            className="flex-1 py-4 bg-white border-2 border-green-100 text-green-600 rounded-2xl flex items-center justify-center gap-3 text-sm font-black hover:bg-green-50 transition-all shadow-sm"
+          >
+            <MessageSquare size={18} />
+            Berikan Feedback
+          </button>
+          <button className="flex-1 py-4 bg-white border-2 border-gray-100 text-gray-700 rounded-2xl flex items-center justify-center gap-3 text-sm font-black hover:bg-gray-50 transition-all shadow-sm">
+            <Heart size={18} />
+            Simpan Menu
+          </button>
+          <button className="flex-[1.5] py-4 bg-green-600 text-white rounded-2xl flex items-center justify-center gap-3 text-sm font-black shadow-xl shadow-green-600/20 hover:bg-green-700 transition-all">
+            <ShoppingCart size={18} />
+            Pesan Lagi
+          </button>
+        </div>
           </div>
 
           {/* Right Column: Nutrition Details (lg:col-span-7) */}

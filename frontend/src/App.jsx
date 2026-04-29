@@ -14,10 +14,14 @@ import BahanBakuForm from './pages/admin/BahanBaku/BahanBakuForm';
 import BatchList from './pages/admin/Batch/BatchList';
 import BatchForm from './pages/admin/Batch/BatchForm';
 import BatchDetail from './pages/admin/Batch/BatchDetail';
+import FeedbackList from './pages/admin/Feedback/FeedbackList';
+import LokasiList from './pages/admin/Lokasi/LokasiList';
 
 import LandingPage from './pages/public/LandingPage';
 import Scanner from './pages/public/Scanner';
 import ProductDetail from './pages/public/ProductDetail';
+import FeedbackForm from './pages/public/FeedbackForm';
+import LokasiFoodTruck from './pages/public/LokasiFoodTruck';
 import PublicLayout from './components/layouts/PublicLayout';
 
 function App() {
@@ -29,6 +33,8 @@ function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/scan" element={<Scanner />} />
           <Route path="/product/:kode_qr" element={<ProductDetail />} />
+          <Route path="/feedback/:kode_qr" element={<FeedbackForm />} />
+          <Route path="/lokasi" element={<LokasiFoodTruck />} />
         </Route>
 
         {/* Auth Routes */}
@@ -59,7 +65,8 @@ function App() {
             <Route path="batch/:id" element={<BatchDetail />} />
             
             <Route path="qr" element={<div className="p-4">Halaman QR Code (Segera)</div>} />
-            <Route path="feedback" element={<div className="p-4">Halaman Feedback (Segera)</div>} />
+            <Route path="feedback" element={<FeedbackList />} />
+            <Route path="lokasi" element={<LokasiList />} />
           </Route>
         </Route>
       </Routes>

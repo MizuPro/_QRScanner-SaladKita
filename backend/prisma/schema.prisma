@@ -161,6 +161,20 @@ model ScanLog {
   @@map("scan_logs")
 }
 
+model LokasiFoodTruck {
+  id         String   @id @default(uuid())
+  nama       String
+  alamat     String
+  latitude   Float?
+  longitude  Float?
+  jadwal     String   // Contoh: "07:00 - 10:00"
+  status     String   @default("AKTIF") // AKTIF, TUTUP
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("lokasi_food_truck")
+}
+
 // =============================================
 // FITUR PELANGGAN, LOYALTY, DAN PEMESANAN
 // =============================================
