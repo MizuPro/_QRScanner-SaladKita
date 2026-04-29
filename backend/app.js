@@ -38,6 +38,8 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api/auth', require('./src/routes/authRoutes'));
 app.use('/api/bahan', require('./src/routes/bahanBakuRoutes'));
 app.use('/api/menu', require('./src/routes/menuRoutes'));
+app.use('/api/batch', require('./src/routes/batchRoutes'));
+app.use('/api/qr', require('./src/routes/qrRoutes'));
 
 // Error Handler
 app.use(errorHandler);

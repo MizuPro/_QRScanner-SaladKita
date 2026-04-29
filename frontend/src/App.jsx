@@ -11,6 +11,10 @@ import MenuDetail from './pages/admin/Menu/MenuDetail';
 import BahanBakuList from './pages/admin/BahanBaku/BahanBakuList';
 import BahanBakuForm from './pages/admin/BahanBaku/BahanBakuForm';
 
+import BatchList from './pages/admin/Batch/BatchList';
+import BatchForm from './pages/admin/Batch/BatchForm';
+import BatchDetail from './pages/admin/Batch/BatchDetail';
+
 function App() {
   return (
     <BrowserRouter>
@@ -42,7 +46,12 @@ function App() {
             <Route path="menu/tambah" element={<MenuForm />} />
             <Route path="menu/edit/:id" element={<MenuForm />} />
             <Route path="menu/detail/:id" element={<MenuDetail />} />
-            <Route path="batch" element={<div className="p-4">Halaman Batch Produksi (Segera)</div>} />
+
+            {/* Batch & QR Routes */}
+            <Route path="batch" element={<BatchList />} />
+            <Route path="batch/tambah" element={<BatchForm />} />
+            <Route path="batch/:id" element={<BatchDetail />} />
+            
             <Route path="qr" element={<div className="p-4">Halaman QR Code (Segera)</div>} />
             <Route path="feedback" element={<div className="p-4">Halaman Feedback (Segera)</div>} />
           </Route>
