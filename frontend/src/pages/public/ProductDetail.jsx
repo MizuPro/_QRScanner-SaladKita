@@ -36,12 +36,12 @@ const demoData = {
       { nama_bahan: 'Lemon Dressing', porsi: 30, satuan: 'g', kalori: 20, protein: 0.1, karbohidrat: 0.7, lemak: 1.8, serat: 0.1, alergen: 'Wijen, Dressing mengandung telur' },
     ],
   },
-  batch_info: { tanggal_produksi: '2024-05-24T09:45:00.000Z', kode_batch: 'BATCH-QPB-240524' },
-  qr_info: { scanned_at: '2024-05-24T10:35:00.000Z' },
+  batch_info: { tanggal_produksi: new Date().toISOString(), kode_batch: 'BATCH-DEMO-001' },
+  qr_info: { scanned_at: new Date().toISOString() },
 };
 
-const defaultProductionDate = '2024-05-24T09:45:00.000Z';
-const defaultScanDate = '2024-05-24T10:35:00.000Z';
+const defaultProductionDate = new Date().toISOString();
+const defaultScanDate = new Date().toISOString();
 
 const vitamins = [
   ['Vitamin A', '35% AKG', 'text-amber-500'],
@@ -100,10 +100,10 @@ const ProductDetail = () => {
   const imgUrl = menu.foto_produk ? `http://localhost:3000${menu.foto_produk}` : fallbackImage;
 
   const macroRows = [
-    ['Protein', 25, `${nutrisi.protein || 0} g`, 'bg-green-600'],
-    ['Karbohidrat', 48, `${nutrisi.karbohidrat || 0} g`, 'bg-yellow-400'],
-    ['Lemak', 22, `${nutrisi.lemak || 0} g`, 'bg-orange-500'],
-    ['Serat', 5, `${nutrisi.serat || 0} g`, 'bg-lime-300'],
+    ['Protein', 25, `${Math.round(nutrisi.protein || 0)} g`, 'bg-green-600'],
+    ['Karbohidrat', 48, `${Math.round(nutrisi.karbohidrat || 0)} g`, 'bg-yellow-400'],
+    ['Lemak', 22, `${Math.round(nutrisi.lemak || 0)} g`, 'bg-orange-500'],
+    ['Serat', 5, `${Math.round(nutrisi.serat || 0)} g`, 'bg-lime-300'],
   ];
 
   const donutStyle = {
@@ -134,11 +134,11 @@ const ProductDetail = () => {
   );
 
   const macroCards = [
-    { label: 'Kalori', value: nutrisi.kalori, unit: 'kcal', icon: Flame, akg: akg.kalori, color: 'text-orange-500 bg-orange-50' },
-    { label: 'Protein', value: nutrisi.protein, unit: 'g', icon: Sprout, akg: akg.protein, color: 'text-green-600 bg-green-50' },
-    { label: 'Karbohidrat', value: nutrisi.karbohidrat, unit: 'g', icon: Wheat, akg: akg.karbohidrat, color: 'text-yellow-500 bg-yellow-50' },
-    { label: 'Lemak', value: nutrisi.lemak, unit: 'g', icon: Flame, akg: akg.lemak, color: 'text-orange-500 bg-orange-50' },
-    { label: 'Serat', value: nutrisi.serat, unit: 'g', icon: Leaf, akg: akg.serat, color: 'text-green-600 bg-green-50' },
+    { label: 'Kalori', value: Math.round(nutrisi.kalori || 0), unit: 'kcal', icon: Flame, akg: akg.kalori, color: 'text-orange-500 bg-orange-50' },
+    { label: 'Protein', value: Math.round(nutrisi.protein || 0), unit: 'g', icon: Sprout, akg: akg.protein, color: 'text-green-600 bg-green-50' },
+    { label: 'Karbohidrat', value: Math.round(nutrisi.karbohidrat || 0), unit: 'g', icon: Wheat, akg: akg.karbohidrat, color: 'text-yellow-500 bg-yellow-50' },
+    { label: 'Lemak', value: Math.round(nutrisi.lemak || 0), unit: 'g', icon: Flame, akg: akg.lemak, color: 'text-orange-500 bg-orange-50' },
+    { label: 'Serat', value: Math.round(nutrisi.serat || 0), unit: 'g', icon: Leaf, akg: akg.serat, color: 'text-green-600 bg-green-50' },
   ];
 
   const ingredientIcons = ['🌾', '🍗', '🥬', '🌽', '🥑', '🍅', '🌿', '🍋'];
@@ -188,7 +188,7 @@ const ProductDetail = () => {
                   <div className="mt-4 flex flex-wrap items-center gap-y-4 gap-x-6 text-sm">
                     <div className="flex items-center gap-2.5">
                       <Flame className="text-orange-500 shrink-0" size={20} />
-                      <div><p className="font-extrabold text-[14px] text-gray-900">{nutrisi.kalori}</p><p className="text-[11px] font-medium text-gray-500">Kalori</p></div>
+                      <div><p className="font-extrabold text-[14px] text-gray-900">{Math.round(nutrisi.kalori || 0)}</p><p className="text-[11px] font-medium text-gray-500">Kalori</p></div>
                     </div>
                     <div className="flex items-center gap-2.5">
                       <Leaf className="text-emerald-700 shrink-0" size={20} />
@@ -262,22 +262,22 @@ const ProductDetail = () => {
                             <span className="truncate max-w-[120px] sm:max-w-none">{item.nama_bahan}</span>
                           </td>
                           <td className="py-2.5 text-center">{item.porsi} {item.satuan || 'g'}</td>
-                          <td className="py-2.5 text-center">{item.kalori}</td>
-                          <td className="py-2.5 text-center">{item.protein}</td>
-                          <td className="py-2.5 text-center">{item.karbohidrat}</td>
-                          <td className="py-2.5 text-center">{item.lemak}</td>
-                          <td className="py-2.5 text-center">{item.serat}</td>
+                          <td className="py-2.5 text-center">{Math.round(item.kalori || 0)}</td>
+                          <td className="py-2.5 text-center">{Math.round(item.protein || 0)}</td>
+                          <td className="py-2.5 text-center">{Math.round(item.karbohidrat || 0)}</td>
+                          <td className="py-2.5 text-center">{Math.round(item.lemak || 0)}</td>
+                          <td className="py-2.5 text-center">{Math.round(item.serat || 0)}</td>
                         </tr>
                       ))}
                       <tr className="h-2"></tr>
                       <tr className="bg-[#f0fdf4] font-bold text-green-900 mt-2">
                         <td className="rounded-l-[12px] px-3 py-3 font-extrabold">Total</td>
                         <td className="py-3 text-center font-extrabold text-green-800">{total.porsi} g</td>
-                        <td className="py-3 text-center font-extrabold text-[14px]">{Math.round(total.kalori)}</td>
-                        <td className="py-3 text-center">{total.protein.toFixed(1)}</td>
-                        <td className="py-3 text-center">{total.karbohidrat.toFixed(1)}</td>
-                        <td className="py-3 text-center">{total.lemak.toFixed(1)}</td>
-                        <td className="rounded-r-[12px] text-center py-3">{total.serat.toFixed(1)}</td>
+                        <td className="py-3 text-center font-extrabold text-[14px]">{Math.round(total.kalori || 0)}</td>
+                        <td className="py-3 text-center">{Math.round(total.protein || 0)}</td>
+                        <td className="py-3 text-center">{Math.round(total.karbohidrat || 0)}</td>
+                        <td className="py-3 text-center">{Math.round(total.lemak || 0)}</td>
+                        <td className="rounded-r-[12px] text-center py-3">{Math.round(total.serat || 0)}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -327,7 +327,7 @@ const ProductDetail = () => {
               <div className="grid items-center gap-5 xl:gap-6 sm:grid-cols-[140px_1fr] lg:grid-cols-1 xl:grid-cols-[140px_1fr]">
                 <div className="mx-auto flex h-[130px] w-[130px] items-center justify-center rounded-full p-[16px]" style={donutStyle}>
                   <div className="flex h-[98px] w-[98px] flex-col items-center justify-center rounded-full bg-white shadow-sm">
-                    <span className="text-[24px] font-extrabold leading-none text-gray-900">{nutrisi.kalori}</span>
+                    <span className="text-[24px] font-extrabold leading-none text-gray-900">{Math.round(nutrisi.kalori || 0)}</span>
                     <span className="text-[12px] font-medium text-gray-400 mt-1">kcal</span>
                   </div>
                 </div>

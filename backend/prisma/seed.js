@@ -20,82 +20,82 @@ async function main() {
 
   // 2. Buat Bahan Baku
   const bahanList = [
-    {
-      nama_bahan: 'Selada Romaine',
-      kategori_bahan: 'Sayuran',
-      satuan: 'gram',
-      kalori_per_satuan: 0.17, // 17 kcal per 100g
-      protein_per_satuan: 0.012,
-      karbohidrat_per_satuan: 0.033,
-      lemak_per_satuan: 0.003,
-      serat_per_satuan: 0.021,
-      sumber_bahan: 'Pengepul Lokal Lembang',
-    },
-    {
-      nama_bahan: 'Dada Ayam Panggang',
-      kategori_bahan: 'Protein',
-      satuan: 'gram',
-      kalori_per_satuan: 1.65, // 165 kcal per 100g
-      protein_per_satuan: 0.31,
-      karbohidrat_per_satuan: 0,
-      lemak_per_satuan: 0.036,
-      alergen: 'Tidak ada',
-    },
-    {
-      nama_bahan: 'Tomat Cherry',
-      kategori_bahan: 'Sayuran',
-      satuan: 'gram',
-      kalori_per_satuan: 0.18,
-      protein_per_satuan: 0.009,
-      karbohidrat_per_satuan: 0.039,
-      lemak_per_satuan: 0.002,
-    },
-    {
-      nama_bahan: 'Dressing Caesar',
-      kategori_bahan: 'Saus',
-      satuan: 'ml',
-      kalori_per_satuan: 5.4, // 540 kcal per 100ml
-      protein_per_satuan: 0.02,
-      karbohidrat_per_satuan: 0.04,
-      lemak_per_satuan: 0.58,
-      alergen: 'Susu, Telur',
-    }
+    { nama_bahan: 'Romaine lettuce', kategori_bahan: 'Sayuran daun', satuan: 'gram', sumber_bahan: 'Petani lokal/pasar sayur', kalori_per_satuan: 0.17, protein_per_satuan: 0.012, karbohidrat_per_satuan: 0.033, lemak_per_satuan: 0.003, serat_per_satuan: 0.021, gula_per_satuan: 0.012, sodium_per_satuan: 0.08, alergen: 'Tidak ada' },
+    { nama_bahan: 'Selada merah', kategori_bahan: 'Sayuran daun', satuan: 'gram', sumber_bahan: 'Petani lokal/pasar sayur', kalori_per_satuan: 0.16, protein_per_satuan: 0.013, karbohidrat_per_satuan: 0.023, lemak_per_satuan: 0.002, serat_per_satuan: 0.009, gula_per_satuan: 0.005, sodium_per_satuan: 0.25, alergen: 'Tidak ada' },
+    { nama_bahan: 'Tomat ceri', kategori_bahan: 'Sayuran buah', satuan: 'gram', sumber_bahan: 'Petani lokal/pasar sayur', kalori_per_satuan: 0.18, protein_per_satuan: 0.009, karbohidrat_per_satuan: 0.039, lemak_per_satuan: 0.002, serat_per_satuan: 0.012, gula_per_satuan: 0.026, sodium_per_satuan: 0.05, alergen: 'Tidak ada' },
+    { nama_bahan: 'Timun', kategori_bahan: 'Sayuran buah', satuan: 'gram', sumber_bahan: 'Petani lokal/pasar sayur', kalori_per_satuan: 0.15, protein_per_satuan: 0.007, karbohidrat_per_satuan: 0.036, lemak_per_satuan: 0.001, serat_per_satuan: 0.005, gula_per_satuan: 0.017, sodium_per_satuan: 0.02, alergen: 'Tidak ada' },
+    { nama_bahan: 'Wortel', kategori_bahan: 'Sayuran akar', satuan: 'gram', sumber_bahan: 'Petani lokal/pasar sayur', kalori_per_satuan: 0.41, protein_per_satuan: 0.009, karbohidrat_per_satuan: 0.096, lemak_per_satuan: 0.002, serat_per_satuan: 0.028, gula_per_satuan: 0.047, sodium_per_satuan: 0.69, alergen: 'Tidak ada' },
+    { nama_bahan: 'Jagung manis rebus', kategori_bahan: 'Karbohidrat sehat', satuan: 'gram', sumber_bahan: 'Pasar/distributor bahan pangan', kalori_per_satuan: 0.96, protein_per_satuan: 0.034, karbohidrat_per_satuan: 0.210, lemak_per_satuan: 0.015, serat_per_satuan: 0.024, gula_per_satuan: 0.045, sodium_per_satuan: 0.01, alergen: 'Tidak ada' },
+    { nama_bahan: 'Dada ayam panggang/rebus', kategori_bahan: 'Protein hewani', satuan: 'gram', sumber_bahan: 'Supplier ayam segar', kalori_per_satuan: 1.65, protein_per_satuan: 0.310, karbohidrat_per_satuan: 0.000, lemak_per_satuan: 0.036, serat_per_satuan: 0.000, gula_per_satuan: 0.000, sodium_per_satuan: 0.74, alergen: 'Tidak ada, kecuali alergi ayam' },
+    { nama_bahan: 'Telur rebus', kategori_bahan: 'Protein hewani', satuan: 'gram', sumber_bahan: 'Supplier telur', kalori_per_satuan: 1.55, protein_per_satuan: 0.126, karbohidrat_per_satuan: 0.011, lemak_per_satuan: 0.106, serat_per_satuan: 0.000, gula_per_satuan: 0.011, sodium_per_satuan: 1.24, alergen: 'Telur' },
+    { nama_bahan: 'Alpukat', kategori_bahan: 'Lemak sehat', satuan: 'gram', sumber_bahan: 'Pasar buah/distributor buah', kalori_per_satuan: 1.60, protein_per_satuan: 0.020, karbohidrat_per_satuan: 0.085, lemak_per_satuan: 0.147, serat_per_satuan: 0.067, gula_per_satuan: 0.007, sodium_per_satuan: 0.07, alergen: 'Tidak ada' },
+    { nama_bahan: 'Edamame rebus', kategori_bahan: 'Protein nabati', satuan: 'gram', sumber_bahan: 'Distributor frozen food/sayur', kalori_per_satuan: 1.21, protein_per_satuan: 0.119, karbohidrat_per_satuan: 0.089, lemak_per_satuan: 0.052, serat_per_satuan: 0.052, gula_per_satuan: 0.022, sodium_per_satuan: 0.06, alergen: 'Kedelai' },
+    { nama_bahan: 'Yogurt plain', kategori_bahan: 'Dressing', satuan: 'gram', sumber_bahan: 'Supplier dairy/supermarket', kalori_per_satuan: 0.59, protein_per_satuan: 0.102, karbohidrat_per_satuan: 0.036, lemak_per_satuan: 0.004, serat_per_satuan: 0.000, gula_per_satuan: 0.032, sodium_per_satuan: 0.36, alergen: 'Susu' },
+    { nama_bahan: 'Selai kacang tanpa gula', kategori_bahan: 'Dressing', satuan: 'gram', sumber_bahan: 'Supplier bahan kering', kalori_per_satuan: 5.88, protein_per_satuan: 0.250, karbohidrat_per_satuan: 0.200, lemak_per_satuan: 0.500, serat_per_satuan: 0.060, gula_per_satuan: 0.090, sodium_per_satuan: 0.17, alergen: 'Kacang' },
+    { nama_bahan: 'Jeruk nipis', kategori_bahan: 'Dressing', satuan: 'gram', sumber_bahan: 'Pasar buah', kalori_per_satuan: 0.30, protein_per_satuan: 0.007, karbohidrat_per_satuan: 0.110, lemak_per_satuan: 0.002, serat_per_satuan: 0.028, gula_per_satuan: 0.017, sodium_per_satuan: 0.02, alergen: 'Tidak ada' },
+    { nama_bahan: 'Madu', kategori_bahan: 'Dressing/pemanis alami', satuan: 'gram', sumber_bahan: 'Supplier bahan pangan', kalori_per_satuan: 3.04, protein_per_satuan: 0.003, karbohidrat_per_satuan: 0.824, lemak_per_satuan: 0.000, serat_per_satuan: 0.002, gula_per_satuan: 0.821, sodium_per_satuan: 0.04, alergen: 'Tidak ada' },
+    { nama_bahan: 'Bawang putih', kategori_bahan: 'Seasoning', satuan: 'gram', sumber_bahan: 'Pasar sayur', kalori_per_satuan: 1.49, protein_per_satuan: 0.064, karbohidrat_per_satuan: 0.331, lemak_per_satuan: 0.005, serat_per_satuan: 0.021, gula_per_satuan: 0.010, sodium_per_satuan: 0.17, alergen: 'Tidak ada' },
+    { nama_bahan: 'Garam', kategori_bahan: 'Seasoning', satuan: 'gram', sumber_bahan: 'Supplier bahan dapur', kalori_per_satuan: 0.00, protein_per_satuan: 0.000, karbohidrat_per_satuan: 0.000, lemak_per_satuan: 0.000, serat_per_satuan: 0.000, gula_per_satuan: 0.000, sodium_per_satuan: 387.58, alergen: 'Tidak ada' },
+    { nama_bahan: 'Lada hitam', kategori_bahan: 'Seasoning', satuan: 'gram', sumber_bahan: 'Supplier rempah', kalori_per_satuan: 2.51, protein_per_satuan: 0.104, karbohidrat_per_satuan: 0.640, lemak_per_satuan: 0.033, serat_per_satuan: 0.251, gula_per_satuan: 0.006, sodium_per_satuan: 0.20, alergen: 'Tidak ada' },
   ];
+
+  // Bersihkan data lama agar tidak bentrok foreign key
+  await prisma.scanLog.deleteMany();
+  await prisma.feedback.deleteMany();
+  await prisma.qRCode.deleteMany();
+  await prisma.batchProduksi.deleteMany();
+  await prisma.komposisiMenu.deleteMany();
+  await prisma.menu.deleteMany();
+  await prisma.bahanBaku.deleteMany();
 
   const createdBahan = {};
   for (const bahan of bahanList) {
-    // Kita buat sederhana, create tanpa ngecek duplicate karena data awal
     const b = await prisma.bahanBaku.create({ data: bahan });
     createdBahan[b.nama_bahan] = b.id;
   }
   console.log(`Created ${Object.keys(createdBahan).length} bahan baku`);
 
   // 3. Buat Menu
-  const menuCaesar = await prisma.menu.create({
+  const menuNusantara = await prisma.menu.create({
     data: {
-      nama_menu: 'Chicken Caesar Salad',
-      deskripsi: 'Salad klasik dengan ayam panggang dan saus caesar yang creamy.',
-      kategori: 'Salad',
-      harga: 45000,
+      nama_menu: 'Salad Bowl Nusantara Balanced',
+      deskripsi: 'Salad bowl sehat dengan sayuran segar, dada ayam, telur, alpukat, edamame, jagung, dan dressing yogurt kacang jeruk nipis',
+      kategori: 'Balanced Meal',
+      harga: 55000,
     }
   });
 
   // 4. Buat Komposisi Menu
+  const komposisiList = [
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Romaine lettuce'], jumlah: 50, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Selada merah'], jumlah: 30, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Tomat ceri'], jumlah: 50, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Timun'], jumlah: 50, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Wortel'], jumlah: 35, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Jagung manis rebus'], jumlah: 40, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Dada ayam panggang/rebus'], jumlah: 90, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Telur rebus'], jumlah: 50, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Alpukat'], jumlah: 40, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Edamame rebus'], jumlah: 35, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Yogurt plain'], jumlah: 25, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Selai kacang tanpa gula'], jumlah: 10, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Jeruk nipis'], jumlah: 5, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Madu'], jumlah: 5, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Bawang putih'], jumlah: 2, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Garam'], jumlah: 1, satuan: 'gram' },
+    { id_menu: menuNusantara.id, id_bahan: createdBahan['Lada hitam'], jumlah: 0.5, satuan: 'gram' },
+  ];
+
   await prisma.komposisiMenu.createMany({
-    data: [
-      { id_menu: menuCaesar.id, id_bahan: createdBahan['Selada Romaine'], jumlah: 150, satuan: 'gram' },
-      { id_menu: menuCaesar.id, id_bahan: createdBahan['Dada Ayam Panggang'], jumlah: 100, satuan: 'gram' },
-      { id_menu: menuCaesar.id, id_bahan: createdBahan['Tomat Cherry'], jumlah: 50, satuan: 'gram' },
-      { id_menu: menuCaesar.id, id_bahan: createdBahan['Dressing Caesar'], jumlah: 30, satuan: 'ml' },
-    ]
+    data: komposisiList
   });
-  console.log(`Menu ${menuCaesar.nama_menu} and composition created`);
+  console.log(`Menu ${menuNusantara.nama_menu} and composition created`);
 
   // 5. Buat Batch Produksi
   const batch = await prisma.batchProduksi.create({
     data: {
-      kode_batch: 'SK-CHIC-001',
-      id_menu: menuCaesar.id,
+      kode_batch: 'SK-NUSA-001',
+      id_menu: menuNusantara.id,
       jumlah_produk: 50,
       pic_produksi: 'Budi (Staff)',
       status_quality_control: 'PASSED',
@@ -106,10 +106,10 @@ async function main() {
   // 6. Buat 1 Dummy QR Code
   const qr = await prisma.qRCode.create({
     data: {
-      kode_qr: 'QR-CAE-001-TEST',
-      id_menu: menuCaesar.id,
+      kode_qr: 'QR-NUSA-001-TEST',
+      id_menu: menuNusantara.id,
       id_batch: batch.id,
-      url_qr: 'https://saladkita.com/scan/QR-CAE-001-TEST',
+      url_qr: 'https://saladkita.com/scan/QR-NUSA-001-TEST',
       status_qr: 'AKTIF',
       created_by: admin.id,
     }

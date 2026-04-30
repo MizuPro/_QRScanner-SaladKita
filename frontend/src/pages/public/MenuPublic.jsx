@@ -90,7 +90,7 @@ export default function MenuPublic() {
                     <p className="text-sm text-gray-500 line-clamp-2 mb-4 flex-1">{menu.deskripsi}</p>
 
                     <div className="flex items-center gap-2 mb-4 text-xs text-gray-500 flex-wrap">
-                      <span className="bg-gray-100 px-2 py-1 rounded-full">{menu.kalori_total} Kalori</span>
+                      <span className="bg-gray-100 px-2 py-1 rounded-full">{Math.round(menu.kalori_total || 0)} Kalori</span>
                       {menu.kategori && <span className="bg-gray-100 px-2 py-1 rounded-full">{menu.kategori}</span>}
                     </div>
 

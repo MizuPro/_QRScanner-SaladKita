@@ -77,7 +77,8 @@ exports.scanQR = async (req, res) => {
         qr_info: {
           kode_qr: qrCode.kode_qr,
           tanggal_generate: qrCode.tanggal_generate,
-          status: qrCode.status_qr
+          status: qrCode.status_qr,
+          scanned_at: new Date()
         },
         batch_info: {
           kode_batch: qrCode.batch.kode_batch,

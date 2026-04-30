@@ -421,15 +421,15 @@ export default function BuatBowl() {
                 <div className="grid grid-cols-3 divide-x divide-gray-100 border-y border-gray-100 py-4 mb-6">
                    <div className="text-center px-2">
                      <div className="text-xs text-gray-500 mb-1">Kalori</div>
-                     <div className="font-extrabold text-gray-900 text-base">{nutrition?.kalori_total || 0} <span className="text-[10px] font-normal text-gray-500">kkal</span></div>
+                     <div className="font-extrabold text-gray-900 text-base">{Math.round(nutrition?.kalori_total || 0)} <span className="text-[10px] font-normal text-gray-500">kkal</span></div>
                    </div>
                    <div className="text-center px-2">
                      <div className="text-xs text-gray-500 mb-1">Protein</div>
-                     <div className="font-extrabold text-gray-900 text-base">{nutrition?.protein || 0} <span className="text-[10px] font-normal text-gray-500">g</span></div>
+                     <div className="font-extrabold text-gray-900 text-base">{Math.round(nutrition?.protein || 0)} <span className="text-[10px] font-normal text-gray-500">g</span></div>
                    </div>
                    <div className="text-center px-2">
                      <div className="text-xs text-gray-500 mb-1">Serat</div>
-                     <div className="font-extrabold text-gray-900 text-base">{nutrition?.serat || 0} <span className="text-[10px] font-normal text-gray-500">g</span></div>
+                     <div className="font-extrabold text-gray-900 text-base">{Math.round(nutrition?.serat || 0)} <span className="text-[10px] font-normal text-gray-500">g</span></div>
                    </div>
                 </div>
 
@@ -448,12 +448,12 @@ export default function BuatBowl() {
 
                   <div className="space-y-3">
                     {[
-                      { label: 'Kalori', value: nutrition?.kalori_total || 0, max: 800, unit: 'kkal', color: 'bg-green-500' },
-                      { label: 'Protein', value: nutrition?.protein || 0, max: 60, unit: 'g', color: 'bg-green-400' },
-                      { label: 'Lemak', value: nutrition?.lemak || 0, max: 30, unit: 'g', color: 'bg-green-300' },
-                      { label: 'Karbohidrat', value: nutrition?.karbohidrat || 0, max: 100, unit: 'g', color: 'bg-green-200' },
-                      { label: 'Serat', value: nutrition?.serat || 0, max: 25, unit: 'g', color: 'bg-green-600' },
-                      { label: 'Natrium', value: nutrition?.natrium || 0, max: 1500, unit: 'mg', color: 'bg-gray-300' },
+                      { label: 'Kalori', value: Math.round(nutrition?.kalori_total || 0), max: 800, unit: 'kkal', color: 'bg-green-500' },
+                      { label: 'Protein', value: Math.round(nutrition?.protein || 0), max: 60, unit: 'g', color: 'bg-green-400' },
+                      { label: 'Lemak', value: Math.round(nutrition?.lemak || 0), max: 30, unit: 'g', color: 'bg-green-300' },
+                      { label: 'Karbohidrat', value: Math.round(nutrition?.karbohidrat || 0), max: 100, unit: 'g', color: 'bg-green-200' },
+                      { label: 'Serat', value: Math.round(nutrition?.serat || 0), max: 25, unit: 'g', color: 'bg-green-600' },
+                      { label: 'Natrium', value: Math.round(nutrition?.natrium || 0), max: 1500, unit: 'mg', color: 'bg-gray-300' },
                     ].map(macro => (
                       <div key={macro.label} className="grid grid-cols-[80px_1fr_40px] gap-3 items-center text-xs">
                         <span className="text-gray-600 font-medium flex items-center gap-1">
