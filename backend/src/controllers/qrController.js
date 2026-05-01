@@ -1,6 +1,76 @@
 const prisma = require('../config/database');
 const QRCode = require('qrcode');
 
+exports.getAllQR = async (req, res) => {
+  try {
+    const { page = 1, limit = 20, status = '', search = '' } = req.query;
+    const currentPage = parseInt(page);
+    const pageSize = parseInt(limit);
+    const skip = (currentPage - 1) * pageSize;
+
+    const whereClause = {
+      AND: [
+        status ? { status_qr: status } : {},
+        search
+          ? {
+              OR: [
+                { kode_qr: { contains: search } },
+                { menu: { is: { nama_menu: { contains: search } } } },
+                { batch: { is: { kode_batch: { contains: search } } } },
+              ],
+            }
+          : {},
+      ],
+    };
+
+    const [qrs, total] = await Promise.all([
+      prisma.qRCode.findMany({
+        where: whereClause,
+        skip,
+        take: pageSize,
+        orderBy: { tanggal_generate: 'desc' },
+        include: {
+          menu: {
+            select: {
+              id: true,
+              nama_menu: true,
+              kategori: true,
+            },
+          },
+          batch: {
+            select: {
+              id: true,
+              kode_batch: true,
+              tanggal_produksi: true,
+            },
+          },
+          user: {
+            select: {
+              nama: true,
+              role: true,
+            },
+          },
+        },
+      }),
+      prisma.qRCode.count({ where: whereClause }),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      data: qrs,
+      pagination: {
+        total,
+        page: currentPage,
+        limit: pageSize,
+        totalPages: Math.ceil(total / pageSize),
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: 'Server error', error: error.message });
+  }
+};
+
 exports.generateQR = async (req, res) => {
   try {
     const { id_batch } = req.body;

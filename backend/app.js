@@ -36,6 +36,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Routes
 app.use('/api/auth', require('./src/routes/authRoutes'));
+app.use('/api/dashboard', require('./src/routes/dashboardRoutes'));
 app.use('/api/bahan', require('./src/routes/bahanBakuRoutes'));
 app.use('/api/bowl', require('./src/routes/bowlRoutes'));
 app.use('/api/menu', require('./src/routes/menuRoutes'));

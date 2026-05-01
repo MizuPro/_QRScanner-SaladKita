@@ -25,7 +25,11 @@ import LokasiFoodTruck from './pages/public/LokasiFoodTruck';
 import BuatBowl from './pages/public/BuatBowl';
 import MenuPublic from './pages/public/MenuPublic';
 import Loyalty from './pages/public/Loyalty';
+import Edukasi from './pages/public/Edukasi';
+import Tentang from './pages/public/Tentang';
+import Akun from './pages/public/Akun';
 import PublicLayout from './components/layouts/PublicLayout';
+import QRCodeList from './pages/admin/QRCode/QRCodeList';
 
 function App() {
   return (
@@ -37,10 +41,10 @@ function App() {
           <Route path="/menu" element={<MenuPublic />} />
           <Route path="/menu/buat-bowl" element={<BuatBowl />} />
           <Route path="/scan" element={<Scanner />} />
-          <Route path="/edukasi" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Edukasi (Fase 11)</div>} />
+          <Route path="/edukasi" element={<Edukasi />} />
           <Route path="/loyalty" element={<Loyalty />} />
-          <Route path="/tentang" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Tentang Kami</div>} />
-          <Route path="/akun" element={<div className="p-8 pt-20 text-center text-gray-500">Halaman Akun</div>} />
+          <Route path="/tentang" element={<Tentang />} />
+          <Route path="/akun" element={<Akun />} />
           <Route path="/product/:kode_qr" element={<ProductDetail />} />
           <Route path="/feedback/:kode_qr" element={<FeedbackForm />} />
           <Route path="/lokasi" element={<LokasiFoodTruck />} />
@@ -73,7 +77,7 @@ function App() {
             <Route path="batch/tambah" element={<BatchForm />} />
             <Route path="batch/:id" element={<BatchDetail />} />
             
-            <Route path="qr" element={<div className="p-4">Halaman QR Code (Segera)</div>} />
+            <Route path="qr" element={<QRCodeList />} />
             <Route path="feedback" element={<FeedbackList />} />
             <Route path="lokasi" element={<LokasiList />} />
           </Route>
