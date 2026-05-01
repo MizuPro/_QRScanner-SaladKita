@@ -39,6 +39,26 @@ async function main() {
     { nama_bahan: 'Lada hitam', kategori_bahan: 'Seasoning', satuan: 'gram', sumber_bahan: 'Supplier rempah', kalori_per_satuan: 2.51, protein_per_satuan: 0.104, karbohidrat_per_satuan: 0.640, lemak_per_satuan: 0.033, serat_per_satuan: 0.251, gula_per_satuan: 0.006, sodium_per_satuan: 0.20, alergen: 'Tidak ada' },
   ];
 
+  const builderMetadata = {
+    'Romaine lettuce': { kategori_builder: 'Base', porsi_default: 70, harga_tambahan: 0, visual_label: 'BS', visual_color: '#16a34a' },
+    'Selada merah': { kategori_builder: 'Base', porsi_default: 70, harga_tambahan: 0, visual_label: 'BS', visual_color: '#65a30d' },
+    'Jagung manis rebus': { kategori_builder: 'Base', porsi_default: 70, harga_tambahan: 3000, visual_label: 'BS', visual_color: '#eab308' },
+    'Dada ayam panggang/rebus': { kategori_builder: 'Protein', porsi_default: 90, harga_tambahan: 8000, visual_label: 'PR', visual_color: '#f97316' },
+    'Telur rebus': { kategori_builder: 'Protein', porsi_default: 60, harga_tambahan: 4000, visual_label: 'PR', visual_color: '#f59e0b' },
+    'Edamame rebus': { kategori_builder: 'Protein', porsi_default: 45, harga_tambahan: 5000, visual_label: 'PR', visual_color: '#22c55e' },
+    'Tomat ceri': { kategori_builder: 'Sayuran', porsi_default: 45, harga_tambahan: 0, visual_label: 'SY', visual_color: '#ef4444' },
+    'Timun': { kategori_builder: 'Sayuran', porsi_default: 45, harga_tambahan: 0, visual_label: 'SY', visual_color: '#84cc16' },
+    'Wortel': { kategori_builder: 'Sayuran', porsi_default: 45, harga_tambahan: 0, visual_label: 'SY', visual_color: '#f97316' },
+    'Alpukat': { kategori_builder: 'Topping', porsi_default: 35, harga_tambahan: 6000, visual_label: 'TP', visual_color: '#15803d' },
+    'Selai kacang tanpa gula': { kategori_builder: 'Topping', porsi_default: 15, harga_tambahan: 3000, visual_label: 'TP', visual_color: '#b45309' },
+    'Yogurt plain': { kategori_builder: 'Dressing', porsi_default: 25, harga_tambahan: 2000, visual_label: 'DR', visual_color: '#6ee7b7' },
+    'Jeruk nipis': { kategori_builder: 'Dressing', porsi_default: 10, harga_tambahan: 0, visual_label: 'DR', visual_color: '#bef264' },
+    'Madu': { kategori_builder: 'Dressing', porsi_default: 8, harga_tambahan: 2000, visual_label: 'DR', visual_color: '#facc15' },
+    'Bawang putih': { kategori_builder: 'Dressing', porsi_default: 2, harga_tambahan: 0, visual_label: 'DR', visual_color: '#f8fafc' },
+    'Garam': { kategori_builder: 'Dressing', porsi_default: 1, harga_tambahan: 0, visual_label: 'DR', visual_color: '#e5e7eb' },
+    'Lada hitam': { kategori_builder: 'Dressing', porsi_default: 1, harga_tambahan: 0, visual_label: 'DR', visual_color: '#334155' },
+  };
+
   // Bersihkan data lama agar tidak bentrok foreign key
   await prisma.scanLog.deleteMany();
   await prisma.feedback.deleteMany();
@@ -46,14 +66,66 @@ async function main() {
   await prisma.batchProduksi.deleteMany();
   await prisma.komposisiMenu.deleteMany();
   await prisma.menu.deleteMany();
+  await prisma.bowlPresetItem.deleteMany();
+  await prisma.bowlPreset.deleteMany();
   await prisma.bahanBaku.deleteMany();
 
   const createdBahan = {};
   for (const bahan of bahanList) {
-    const b = await prisma.bahanBaku.create({ data: bahan });
+    const b = await prisma.bahanBaku.create({
+      data: {
+        ...bahan,
+        ...(builderMetadata[bahan.nama_bahan] || {}),
+      }
+    });
     createdBahan[b.nama_bahan] = b.id;
   }
   console.log(`Created ${Object.keys(createdBahan).length} bahan baku`);
+
+  const presetList = [
+    {
+      nama: 'High Protein',
+      deskripsi: 'Tinggi protein, mendukung aktivitas',
+      icon_name: 'Activity',
+      urutan: 1,
+      items: ['Romaine lettuce', 'Dada ayam panggang/rebus', 'Tomat ceri', 'Timun', 'Wortel', 'Alpukat', 'Edamame rebus', 'Yogurt plain'],
+    },
+    {
+      nama: 'Low Calorie',
+      deskripsi: 'Lebih rendah kalori, ringan dan segar',
+      icon_name: 'Leaf',
+      urutan: 2,
+      items: ['Romaine lettuce', 'Telur rebus', 'Timun', 'Tomat ceri', 'Wortel', 'Jeruk nipis'],
+    },
+    {
+      nama: 'Balanced',
+      deskripsi: 'Seimbang nutrisi, praktis dan lezat',
+      icon_name: 'Scale',
+      urutan: 3,
+      items: ['Romaine lettuce', 'Dada ayam panggang/rebus', 'Tomat ceri', 'Timun', 'Wortel', 'Alpukat', 'Yogurt plain', 'Jeruk nipis'],
+    },
+  ];
+
+  for (const presetData of presetList) {
+    const preset = await prisma.bowlPreset.create({
+      data: {
+        nama: presetData.nama,
+        deskripsi: presetData.deskripsi,
+        icon_name: presetData.icon_name,
+        urutan: presetData.urutan,
+      }
+    });
+
+    await prisma.bowlPresetItem.createMany({
+      data: presetData.items.map((namaBahan, index) => ({
+        id_preset: preset.id,
+        id_bahan: createdBahan[namaBahan],
+        kategori: builderMetadata[namaBahan]?.kategori_builder || 'Topping',
+        urutan: index + 1,
+      })).filter((item) => item.id_bahan)
+    });
+  }
+  console.log(`Created ${presetList.length} bowl presets`);
 
   // 3. Buat Menu
   const menuNusantara = await prisma.menu.create({

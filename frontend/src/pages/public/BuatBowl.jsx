@@ -28,110 +28,10 @@ const STEPS = [
   { id: 'porsi', title: 'Pilih Porsi', subtitle: 'Pilih ukuran porsi', category: 'Porsi', type: 'size' },
 ];
 
-const PRESETS = [
-  {
-    id: 'High Protein',
-    icon: Activity,
-    desc: 'Tinggi protein,\nmendukung aktivitas',
-    picks: {
-      Base: ['Romaine lettuce', 'Selada merah'],
-      Protein: ['Dada ayam panggang/rebus', 'Telur rebus', 'Edamame rebus'],
-      Sayuran: ['Tomat ceri', 'Timun', 'Wortel'],
-      Topping: ['Alpukat', 'Edamame rebus'],
-      Dressing: ['Yogurt plain', 'Jeruk nipis'],
-    },
-  },
-  {
-    id: 'Low Calorie',
-    icon: Leaf,
-    desc: 'Lebih rendah kalori,\nringan dan segar',
-    picks: {
-      Base: ['Romaine lettuce', 'Selada merah'],
-      Protein: ['Telur rebus', 'Dada ayam panggang/rebus'],
-      Sayuran: ['Timun', 'Tomat ceri', 'Wortel'],
-      Topping: [],
-      Dressing: ['Jeruk nipis', 'Yogurt plain'],
-    },
-  },
-  {
-    id: 'Balanced',
-    icon: Scale,
-    desc: 'Seimbang nutrisi,\npraktis dan lezat',
-    picks: {
-      Base: ['Romaine lettuce', 'Jagung manis rebus'],
-      Protein: ['Dada ayam panggang/rebus', 'Telur rebus'],
-      Sayuran: ['Tomat ceri', 'Timun', 'Wortel'],
-      Topping: ['Alpukat'],
-      Dressing: ['Yogurt plain', 'Jeruk nipis'],
-    },
-  },
-];
-
-const CATEGORY_COLORS = {
-  Base: 'bg-green-600',
-  Protein: 'bg-orange-500',
-  Sayuran: 'bg-lime-500',
-  Topping: 'bg-yellow-500',
-  Dressing: 'bg-emerald-300',
-};
-
-const VISUAL_BY_CATEGORY = {
-  Base: { label: 'BS', className: 'bg-green-100 text-green-700 border-green-200' },
-  Protein: { label: 'PR', className: 'bg-orange-100 text-orange-700 border-orange-200' },
-  Sayuran: { label: 'SY', className: 'bg-lime-100 text-lime-700 border-lime-200' },
-  Topping: { label: 'TP', className: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
-  Dressing: { label: 'DR', className: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
-};
-
-const SERVING_BY_CATEGORY = {
-  Base: 70,
-  Protein: 90,
-  Sayuran: 45,
-  Topping: 30,
-  Dressing: 20,
-};
-
-const getBuilderCategory = (bahan) => {
-  const name = bahan.nama_bahan?.toLowerCase() || '';
-  const category = bahan.kategori_bahan?.toLowerCase() || '';
-
-  if (category.includes('dressing') || category.includes('seasoning') || name.includes('madu')) return 'Dressing';
-  if (category.includes('protein')) return 'Protein';
-  if (category.includes('lemak sehat') || name.includes('alpukat')) return 'Topping';
-  if (category.includes('sayuran daun') || category.includes('karbohidrat sehat')) return 'Base';
-  if (category.includes('sayuran')) return 'Sayuran';
-
-  return 'Topping';
-};
-
-const getExtraPrice = (bahan, builderCategory) => {
-  const name = bahan.nama_bahan?.toLowerCase() || '';
-
-  if (name.includes('dada ayam')) return 8000;
-  if (name.includes('telur')) return 4000;
-  if (name.includes('edamame')) return 5000;
-  if (name.includes('alpukat')) return 6000;
-  if (name.includes('jagung')) return 3000;
-  if (name.includes('selai kacang')) return 3000;
-  if (name.includes('yogurt')) return 2000;
-  if (name.includes('madu')) return 2000;
-  if (builderCategory === 'Protein') return 5000;
-  if (builderCategory === 'Topping') return 3000;
-
-  return 0;
-};
-
-const enrichBahan = (bahan) => {
-  const builderCategory = getBuilderCategory(bahan);
-  const visual = VISUAL_BY_CATEGORY[builderCategory] || VISUAL_BY_CATEGORY.Topping;
-
-  return {
-    ...bahan,
-    builder_category: builderCategory,
-    harga_tambahan: getExtraPrice(bahan, builderCategory),
-    serving_qty: SERVING_BY_CATEGORY[builderCategory] || 30,
-    visual,
-  };
+const ICONS = {
+  Activity,
+  Leaf,
+  Scale,
 };
 
 const groupBahan = (items) => {
@@ -143,8 +43,10 @@ const groupBahan = (items) => {
     Dressing: [],
   };
 
-  items.map(enrichBahan).forEach((item) => {
-    grouped[item.builder_category].push(item);
+  items.forEach((item) => {
+    if (grouped[item.kategori_builder]) {
+      grouped[item.kategori_builder].push(item);
+    }
   });
 
   Object.keys(grouped).forEach((category) => {
@@ -156,32 +58,12 @@ const groupBahan = (items) => {
 
 const getPercentage = (value, max) => Math.min(100, Math.max(0, (value / max) * 100));
 
-const selectPreferred = (items, names, count = 1) => {
-  const selected = [];
-  const normalizedNames = names.map((name) => name.toLowerCase());
-
-  normalizedNames.forEach((name) => {
-    const found = items.find(
-      (item) =>
-        !selected.some((selectedItem) => selectedItem.id === item.id) &&
-        item.nama_bahan.toLowerCase().includes(name),
-    );
-    if (found) selected.push(found);
-  });
-
-  if (selected.length < count) {
-    items.forEach((item) => {
-      if (selected.length >= count) return;
-      if (!selected.some((selectedItem) => selectedItem.id === item.id)) selected.push(item);
-    });
-  }
-
-  return selected.slice(0, count);
-};
-
 const IngredientVisual = ({ bahan }) => (
-  <div className={`flex h-16 w-16 items-center justify-center rounded-full border text-sm font-black shadow-inner ${bahan.visual.className}`}>
-    {bahan.visual.label}
+  <div
+    className="flex h-16 w-16 items-center justify-center rounded-full border border-white text-sm font-black text-white shadow-inner"
+    style={{ backgroundColor: bahan.visual_color || '#16a34a' }}
+  >
+    {bahan.visual_label || bahan.kategori_builder?.slice(0, 2).toUpperCase() || 'SK'}
   </div>
 );
 
@@ -208,8 +90,8 @@ const BowlPreview = ({ selectedBahan }) => {
         return (
           <span
             key={item.id}
-            className={`absolute h-5 w-5 rounded-full border-2 border-white shadow-sm ${CATEGORY_COLORS[item.builder_category] || 'bg-green-500'}`}
-            style={{ transform: `translate(${x}px, ${y}px)` }}
+            className="absolute h-5 w-5 rounded-full border-2 border-white shadow-sm"
+            style={{ transform: `translate(${x}px, ${y}px)`, backgroundColor: item.visual_color || '#16a34a' }}
             title={item.nama_bahan}
           />
         );
@@ -222,6 +104,7 @@ const BowlPreview = ({ selectedBahan }) => {
 export default function BuatBowl() {
   const [activeStep, setActiveStep] = useState(0);
   const [bahanList, setBahanList] = useState({ Base: [], Protein: [], Sayuran: [], Topping: [], Dressing: [] });
+  const [presets, setPresets] = useState([]);
   const [selectedBahan, setSelectedBahan] = useState([]);
   const [size, setSize] = useState('Reguler');
   const [nutrition, setNutrition] = useState(null);
@@ -232,9 +115,15 @@ export default function BuatBowl() {
   const fetchBahan = async () => {
     try {
       setFetchingBahan(true);
-      const res = await api.get('/bahan', { params: { limit: 100 } });
-      if (res.data?.success) {
-        setBahanList(groupBahan(res.data.data || []));
+      const [bahanRes, presetRes] = await Promise.all([
+        api.get('/bahan', { params: { limit: 100 } }),
+        api.get('/bowl/presets'),
+      ]);
+      if (bahanRes.data?.success) {
+        setBahanList(groupBahan(bahanRes.data.data || []));
+      }
+      if (presetRes.data?.success) {
+        setPresets(presetRes.data.data || []);
       }
     } catch (error) {
       console.error('Failed to fetch bahan', error);
@@ -252,7 +141,7 @@ export default function BuatBowl() {
     setLoading(true);
     try {
       const res = await api.post('/bowl/preview', {
-        items: selectedBahan.map((bahan) => ({ id: bahan.id, quantity: bahan.serving_qty })),
+        items: selectedBahan.map((bahan) => ({ id: bahan.id, quantity: bahan.porsi_default })),
         size: size.toLowerCase(),
       });
       if (res.data?.success) {
@@ -281,20 +170,14 @@ export default function BuatBowl() {
   };
 
   const applyPreset = (preset) => {
-    const nextSelection = [
-      ...selectPreferred(bahanList.Base, preset.picks.Base, 1),
-      ...selectPreferred(bahanList.Protein, preset.picks.Protein, 1),
-      ...selectPreferred(bahanList.Sayuran, preset.picks.Sayuran, 3),
-      ...selectPreferred(
-        bahanList.Topping,
-        preset.picks.Topping,
-        preset.picks.Topping.length === 0 ? 0 : Math.min(2, bahanList.Topping.length),
-      ),
-      ...selectPreferred(bahanList.Dressing, preset.picks.Dressing, 1),
-    ];
+    const allBahan = Object.values(bahanList).flat();
+    const bahanById = new Map(allBahan.map((bahan) => [bahan.id, bahan]));
+    const nextSelection = preset.items
+      .map((item) => bahanById.get(item.bahan.id) || item.bahan)
+      .filter(Boolean);
 
     setSelectedBahan(nextSelection);
-    setActivePreset(preset.id);
+    setActivePreset(preset.nama);
     setActiveStep(0);
   };
 
@@ -304,7 +187,7 @@ export default function BuatBowl() {
       const isSelected = prev.some((item) => item.id === bahan.id);
 
       if (stepConfig.type === 'single') {
-        const filtered = prev.filter((item) => item.builder_category !== stepConfig.category);
+        const filtered = prev.filter((item) => item.kategori_builder !== stepConfig.category);
         return [...filtered, bahan];
       }
 
@@ -312,7 +195,7 @@ export default function BuatBowl() {
         return prev.filter((item) => item.id !== bahan.id);
       }
 
-      const currentCategoryCount = prev.filter((item) => item.builder_category === stepConfig.category).length;
+      const currentCategoryCount = prev.filter((item) => item.kategori_builder === stepConfig.category).length;
       if (stepConfig.max && currentCategoryCount >= stepConfig.max) {
         alert(`Maksimal ${stepConfig.max} pilihan untuk ${stepConfig.title}`);
         return prev;
@@ -409,7 +292,7 @@ export default function BuatBowl() {
                 <span className={`line-clamp-2 text-xs font-semibold leading-tight md:text-sm ${isSelected ? 'text-green-700' : 'text-gray-800'}`}>
                   {bahan.nama_bahan}
                 </span>
-                <span className="mt-1 text-[10px] text-gray-400">{bahan.serving_qty} {bahan.satuan}</span>
+                <span className="mt-1 text-[10px] text-gray-400">{bahan.porsi_default} {bahan.satuan}</span>
                 {extraPrice > 0 && (
                   <span className="mx-auto mt-1 inline-block rounded-md bg-orange-50 px-1.5 py-0.5 text-[10px] font-semibold text-orange-600 md:text-xs">
                     + Rp {extraPrice.toLocaleString('id-ID')}
@@ -459,24 +342,29 @@ export default function BuatBowl() {
                 <span className="hidden text-xs font-medium text-gray-500 md:block">Preset Populer<br />Pilih preset untuk memulai lebih cepat</span>
               </div>
 
-              {PRESETS.map((preset) => (
+              {presets.map((preset) => {
+                const PresetIcon = ICONS[preset.icon_name] || Leaf;
+                const description = preset.deskripsi?.replace(', ', ',\n') || '';
+
+                return (
                 <button
                   type="button"
                   key={preset.id}
                   onClick={() => applyPreset(preset)}
                   className={`flex shrink-0 items-center gap-3 rounded-2xl border-2 bg-white px-4 py-3 transition-all ${
-                    activePreset === preset.id ? 'border-green-600 shadow-sm' : 'border-gray-100 hover:border-green-200'
+                    activePreset === preset.nama ? 'border-green-600 shadow-sm' : 'border-gray-100 hover:border-green-200'
                   }`}
                 >
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-full ${activePreset === preset.id ? 'bg-green-600 text-white' : 'bg-gray-50 text-green-700'}`}>
-                    <preset.icon className="h-5 w-5" />
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-full ${activePreset === preset.nama ? 'bg-green-600 text-white' : 'bg-gray-50 text-green-700'}`}>
+                    <PresetIcon className="h-5 w-5" />
                   </div>
                   <div className="text-left">
-                    <div className={`text-sm font-bold ${activePreset === preset.id ? 'text-gray-900' : 'text-gray-700'}`}>{preset.id}</div>
-                    <div className="whitespace-pre-line text-[10px] leading-tight text-gray-500">{preset.desc}</div>
+                    <div className={`text-sm font-bold ${activePreset === preset.nama ? 'text-gray-900' : 'text-gray-700'}`}>{preset.nama}</div>
+                    <div className="whitespace-pre-line text-[10px] leading-tight text-gray-500">{description}</div>
                   </div>
                 </button>
-              ))}
+                );
+              })}
 
               <button
                 type="button"
@@ -522,7 +410,7 @@ export default function BuatBowl() {
                   >
                     <div className="flex items-center gap-3">
                       <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                        activeStep === index ? 'bg-green-600 text-white' : (selectedBahan.some((b) => b.builder_category === step.category) || (step.id === 'porsi' && size) ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500')
+                        activeStep === index ? 'bg-green-600 text-white' : (selectedBahan.some((b) => b.kategori_builder === step.category) || (step.id === 'porsi' && size) ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500')
                       }`}>
                         {index + 1}
                       </div>
