@@ -1,9 +1,56 @@
-import React from 'react';
-import { Menu as MenuIcon, ShoppingBag, QrCode, ArrowRight, Leaf, ShieldCheck, Recycle, CheckCircle, Search, Utensils, Star, MapPin, Truck, ChevronRight } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { QrCode, ArrowRight, Leaf, ShieldCheck, Recycle, CheckCircle, Search, Utensils, Truck, ChevronRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { menuService } from '../../services/menuService';
+
+const apiBaseUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || '';
+
+const formatPrice = (value) => `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
+
+const getMenuImageUrl = (menu) => {
+  if (!menu?.foto_produk) return '';
+  if (menu.foto_produk.startsWith('http')) return menu.foto_produk;
+  return `${apiBaseUrl}${menu.foto_produk}`;
+};
+
+const getMenuTag = (menu) => {
+  if (menu.kategori) return menu.kategori;
+
+  const nutrition = menu.total_nutrisi || {};
+  if ((nutrition.protein || 0) >= 25) return 'Tinggi Protein';
+  if ((nutrition.serat || 0) >= 8) return 'High Fiber';
+  if ((nutrition.kalori || 0) <= 400) return 'Low Calorie';
+  return 'Balanced';
+};
+
+const MenuImage = ({ menu }) => {
+  const [imageError, setImageError] = useState(false);
+  const imageUrl = getMenuImageUrl(menu);
+
+  if (!imageUrl || imageError) {
+    return (
+      <div className="flex h-full w-full items-center justify-center rounded-2xl bg-green-50">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-green-600 shadow-sm">
+          <Leaf className="h-10 w-10 fill-green-100" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={imageUrl}
+      alt={menu.nama_menu}
+      className="h-full w-full rounded-2xl object-cover transition-transform duration-500 group-hover:scale-105"
+      onError={() => setImageError(true)}
+    />
+  );
+};
 
 const LandingPage = () => {
   const navigate = useNavigate();
+  const [favoriteMenus, setFavoriteMenus] = useState([]);
+  const [loadingMenus, setLoadingMenus] = useState(true);
 
   const features = [
     { icon: <ShieldCheck />, title: "Transparansi Nutrisi", desc: "Informasi nutrisi real-time untuk setiap bahan. Jujur & terpercaya." },
@@ -12,12 +59,23 @@ const LandingPage = () => {
     { icon: <Truck />, title: "Food Truck & Delivery", desc: "Temukan kami di lokasi terdekat atau pesan antar ke rumahmu." }
   ];
 
-  const favoriteMenus = [
-    { name: "Green Protein Bowl", kkal: "420 kkal", tag: "Tinggi Protein", price: "Rp 48.000", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=400" },
-    { name: "Spicy Tuna Mex Bowl", kkal: "450 kkal", tag: "Omega-3", price: "Rp 49.000", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=400" },
-    { name: "Quinoa Power Bowl", kkal: "380 kkal", tag: "High Fiber", price: "Rp 44.000", image: "https://images.unsplash.com/photo-1543339308-43e59d6b73a6?q=80&w=400" },
-    { name: "Teriyaki Chicken Bowl", kkal: "470 kkal", tag: "Seimbang", price: "Rp 47.000", image: "https://images.unsplash.com/photo-1607532941433-304659e8198a?q=80&w=400" }
-  ];
+  useEffect(() => {
+    const fetchFavoriteMenus = async () => {
+      try {
+        setLoadingMenus(true);
+        const res = await menuService.getAll({ status: 'AKTIF', limit: 4 });
+        if (res.success) {
+          setFavoriteMenus(res.data || []);
+        }
+      } catch (error) {
+        console.error('Gagal memuat menu favorit:', error);
+      } finally {
+        setLoadingMenus(false);
+      }
+    };
+
+    fetchFavoriteMenus();
+  }, []);
 
   return (
     <div className="bg-white overflow-x-hidden">
@@ -166,38 +224,57 @@ const LandingPage = () => {
           <div className="flex justify-between items-end mb-12">
             <div>
               <h2 className="text-3xl lg:text-4xl font-extrabold text-gray-900 mb-2">Menu Favorit</h2>
-              <p className="text-gray-500">Temukan kami di lokasi-lokasi berikut dan info terbaru dari Salad Kita.</p>
+              <p className="text-gray-500">Pilihan menu aktif dari dapur Salad Kita, lengkap dengan estimasi nutrisi dari database.</p>
             </div>
-            <button className="hidden sm:flex items-center gap-2 text-green-600 font-bold hover:gap-3 transition-all">
+            <button onClick={() => navigate('/menu')} className="hidden sm:flex items-center gap-2 text-green-600 font-bold hover:gap-3 transition-all">
               Lihat Semua Menu <ArrowRight size={20}/>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-             {favoriteMenus.map((menu, idx) => (
-               <div key={idx} className="bg-white rounded-[24px] overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 group">
-                  <div className="h-48 overflow-hidden relative p-4 bg-gray-50/50">
-                    <img src={menu.image} alt={menu.name} className="w-full h-full object-cover rounded-2xl group-hover:scale-105 transition-transform duration-500" />
-                  </div>
-                  <div className="p-5">
-                    <h3 className="font-bold text-gray-900 mb-2 text-base line-clamp-1">{menu.name}</h3>
-                    <div className="flex items-center gap-2 text-gray-500 text-xs mb-4">
-                       <span className="font-medium text-gray-700">{menu.kkal}</span>
-                       <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
-                       <span className="text-green-600 bg-green-50 px-2 py-0.5 rounded-full">{menu.tag}</span>
-                    </div>
-                    <div className="flex justify-between items-center mt-auto">
-                       <span className="text-orange-500 font-bold text-lg">{menu.price}</span>
-                       <button className="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center hover:bg-green-700 active:scale-95 transition-all">
-                         <span className="text-lg leading-none">+</span>
-                       </button>
-                    </div>
-                  </div>
-               </div>
-             ))}
-          </div>
+          {loadingMenus ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[1, 2, 3, 4].map((item) => (
+                <div key={item} className="h-80 animate-pulse rounded-[24px] border border-gray-100 bg-gray-50" />
+              ))}
+            </div>
+          ) : favoriteMenus.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {favoriteMenus.map((menu) => {
+                const nutrition = menu.total_nutrisi || {};
+                const calories = Math.round(nutrition.kalori || 0);
 
-          <button className="sm:hidden w-full mt-8 bg-white border border-green-200 text-green-600 py-4 rounded-xl font-bold flex items-center justify-center gap-2">
+                return (
+                  <div key={menu.id} className="bg-white rounded-[24px] overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 group">
+                    <div className="h-48 overflow-hidden relative p-4 bg-gray-50/50">
+                      <MenuImage menu={menu} />
+                    </div>
+                    <div className="p-5">
+                      <h3 className="font-bold text-gray-900 mb-2 text-base line-clamp-1">{menu.nama_menu}</h3>
+                      <div className="flex items-center gap-2 text-gray-500 text-xs mb-4">
+                        <span className="font-medium text-gray-700">{calories} kkal</span>
+                        <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
+                        <span className="text-green-600 bg-green-50 px-2 py-0.5 rounded-full">{getMenuTag(menu)}</span>
+                      </div>
+                      <div className="flex justify-between items-center mt-auto">
+                        <span className="text-orange-500 font-bold text-lg">{formatPrice(menu.harga)}</span>
+                        <button onClick={() => navigate('/menu')} className="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center hover:bg-green-700 active:scale-95 transition-all" aria-label={`Lihat ${menu.nama_menu}`}>
+                          <span className="text-lg leading-none">+</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-3xl border border-gray-100 bg-gray-50 px-6 py-12 text-center">
+              <Utensils className="mx-auto mb-4 h-12 w-12 text-gray-300" />
+              <h3 className="text-lg font-bold text-gray-900">Belum ada menu aktif</h3>
+              <p className="mt-2 text-sm text-gray-500">Menu akan muncul otomatis setelah admin mengaktifkan data menu di dashboard.</p>
+            </div>
+          )}
+
+          <button onClick={() => navigate('/menu')} className="sm:hidden w-full mt-8 bg-white border border-green-200 text-green-600 py-4 rounded-xl font-bold flex items-center justify-center gap-2">
             Lihat Semua Menu <ArrowRight size={18}/>
           </button>
         </div>

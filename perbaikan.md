@@ -658,22 +658,22 @@ Estimasi: 1 sampai 2 hari.
 
 Setelah semua perubahan:
 
-- [ ] `/` menampilkan menu favorit dari API.
-- [ ] `/edukasi` bukan placeholder.
-- [ ] `/tentang` bukan placeholder.
-- [ ] `/akun` bukan placeholder.
+- [x] `/` menampilkan menu favorit dari API.
+- [x] `/edukasi` bukan placeholder.
+- [x] `/tentang` bukan placeholder.
+- [x] `/akun` bukan placeholder.
 - [ ] `/loyalty` mengambil data dari API/database.
 - [ ] `/lokasi` punya peta atau navigasi yang nyata.
-- [ ] `/menu/buat-bowl` tidak memakai dummy price.
-- [ ] Preset custom bowl benar-benar memilih bahan.
-- [ ] Gambar bahan tidak lagi `ui-avatars.com`.
-- [ ] Preview bowl tidak lagi komentar `Replace with real dynamic image later`.
-- [ ] `/admin/dashboard` menampilkan data ringkasan asli.
-- [ ] `/admin/qr` punya halaman manajemen QR.
+- [x] `/menu/buat-bowl` tidak memakai dummy price.
+- [x] Preset custom bowl benar-benar memilih bahan.
+- [x] Gambar bahan tidak lagi `ui-avatars.com`.
+- [x] Preview bowl tidak lagi komentar `Replace with real dynamic image later`.
+- [x] `/admin/dashboard` menampilkan data ringkasan asli.
+- [x] `/admin/qr` punya halaman manajemen QR.
 - [ ] Tidak ada teks `Segera`, `Fase`, `Placeholder`, `dummy`, atau `mockup` yang tampil ke user sebagai konten final.
-- [ ] `frontend/README.md` sudah sesuai project.
-- [ ] `npm run build` frontend berhasil.
-- [ ] Backend berjalan dan endpoint baru bisa diakses.
+- [x] `frontend/README.md` sudah sesuai project.
+- [x] `npm run build` frontend berhasil.
+- [x] Backend berjalan dan endpoint baru bisa diakses.
 
 ## 14. Catatan Teknis
 
@@ -682,4 +682,3 @@ Setelah semua perubahan:
 - Jika menambah field Prisma, jalankan migration dan update seed.
 - Untuk fitur demo tanpa login pelanggan, gunakan customer demo dari seed atau query `customerId`.
 - Bedakan placeholder form yang normal dengan konten placeholder. Contoh `placeholder="Cari menu..."` pada input tidak perlu dihapus.
-

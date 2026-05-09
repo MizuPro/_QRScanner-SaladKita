@@ -97,7 +97,8 @@ const ProductDetail = () => {
   const { menu, batch_info, qr_info } = data;
   const nutrisi = menu.total_nutrisi || {};
   const komposisi = menu.komposisi || [];
-  const imgUrl = menu.foto_produk ? `http://localhost:3000${menu.foto_produk}` : fallbackImage;
+  const apiBaseUrl = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || '';
+  const imgUrl = menu.foto_produk ? `${apiBaseUrl}${menu.foto_produk}` : fallbackImage;
 
   const macroRows = [
     ['Protein', 25, `${Math.round(nutrisi.protein || 0)} g`, 'bg-green-600'],

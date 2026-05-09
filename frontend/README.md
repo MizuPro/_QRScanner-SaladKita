@@ -1,16 +1,143 @@
-# React + Vite
+# Salad Kita Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend aplikasi web Salad Kita untuk pelanggan dan admin. Aplikasi ini dibangun dengan React + Vite, Tailwind CSS, React Router, Axios, Zustand, dan `html5-qrcode`.
 
-Currently, two official plugins are available:
+## Fungsi Utama
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Halaman publik: beranda, menu, custom bowl, scan QR, detail produk, feedback, lokasi food truck, edukasi, loyalty, akun, dan tentang.
+- Halaman admin: login, dashboard, menu, bahan baku, batch produksi, QR Code, feedback, dan lokasi food truck.
+- Integrasi API backend melalui `VITE_API_URL`.
+- Scanner QR berbasis kamera browser menggunakan `html5-qrcode`.
+- Auth admin memakai token JWT yang disimpan di Zustand.
 
-## React Compiler
+## Prasyarat
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js 18+
+- npm
+- Backend Salad Kita berjalan di `http://localhost:3000`
 
-## Expanding the ESLint configuration
+## Environment
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Buat atau sesuaikan file `.env` di folder `frontend/`:
+
+```env
+VITE_API_URL=http://localhost:3000/api
+```
+
+`VITE_API_URL` dipakai oleh service Axios di `src/services/api.js`. Untuk asset upload backend, frontend memakai base URL dari nilai ini dengan menghapus suffix `/api`.
+
+## Menjalankan Aplikasi
+
+Install dependency:
+
+```bash
+npm install
+```
+
+Jalankan dev server:
+
+```bash
+npm run dev
+```
+
+Default URL Vite:
+
+```text
+http://localhost:5173
+```
+
+Build production:
+
+```bash
+npm run build
+```
+
+Preview hasil build:
+
+```bash
+npm run preview
+```
+
+Lint:
+
+```bash
+npm run lint
+```
+
+Catatan: beberapa file lama mungkin masih memiliki warning/error lint global. Untuk perubahan baru, jalankan lint pada file terkait bila ingin verifikasi lebih terarah, misalnya:
+
+```bash
+npx eslint src/pages/public/MenuPublic.jsx
+```
+
+## Struktur Folder
+
+```text
+src/
+  components/
+    common/       # ProtectedRoute dan komponen umum
+    layout/       # Layout admin dan auth
+    layouts/      # Layout publik
+  pages/
+    admin/        # Halaman dashboard admin
+    public/       # Halaman pelanggan
+  services/       # Axios service per domain API
+  store/          # Zustand auth store
+  App.jsx         # Routing utama
+  main.jsx        # Entry React
+```
+
+## Route Publik
+
+| Route | Halaman |
+| --- | --- |
+| `/` | Landing page |
+| `/menu` | Daftar menu aktif dari database |
+| `/menu/buat-bowl` | Custom Bowl Builder |
+| `/scan` | Scanner QR Code |
+| `/product/:kode_qr` | Detail nutrisi hasil scan |
+| `/feedback/:kode_qr` | Form feedback pelanggan |
+| `/lokasi` | Lokasi food truck |
+| `/edukasi` | Edukasi nutrisi |
+| `/loyalty` | Loyalty dan riwayat aktivitas |
+| `/akun` | Ringkasan akun pelanggan |
+| `/tentang` | Tentang Salad Kita |
+
+## Route Admin
+
+Semua route admin dilindungi `ProtectedRoute` dan membutuhkan token login admin.
+
+| Route | Halaman |
+| --- | --- |
+| `/login` | Login admin |
+| `/admin/dashboard` | Ringkasan operasional dari API dashboard |
+| `/admin/menu` | CRUD menu |
+| `/admin/bahan` | CRUD bahan baku |
+| `/admin/batch` | Batch produksi |
+| `/admin/qr` | Manajemen QR Code |
+| `/admin/feedback` | Monitoring feedback |
+| `/admin/lokasi` | Manajemen lokasi food truck |
+
+## Integrasi Data
+
+Frontend mengambil data dari backend melalui service di `src/services/`.
+
+Contoh service penting:
+
+- `api.js`: konfigurasi Axios, auth header, dan handler 401.
+- `menuService.js`: daftar menu, detail menu, CRUD menu, komposisi.
+- `bahanBakuService.js`: daftar dan CRUD bahan baku.
+- `bowlService.js`: preview nutrisi custom bowl.
+- `dashboardService.js`: ringkasan dashboard admin.
+- `qrService.js`: generate, daftar, dan update status QR Code.
+- `lokasiService.js`: lokasi food truck publik/admin.
+- `feedbackService.js`: feedback pelanggan/admin.
+- `scanService.js`: validasi QR hasil scan.
+
+## Catatan Data
+
+- Menu publik mengambil data aktif dari database lewat endpoint `/api/menu?status=AKTIF`.
+- Custom Bowl mengambil bahan dari `/api/bahan` dan preset dari `/api/bowl/presets`.
+- Metadata builder seperti kategori, porsi default, harga tambahan, label visual, dan warna visual berasal dari tabel `bahan_baku`.
+- QR admin mengambil data dari endpoint `/api/qr`.
+
