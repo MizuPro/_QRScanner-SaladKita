@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Camera,
+  CameraOff,
   Check,
   CheckCircle2,
   Flame,
@@ -42,6 +43,20 @@ const Scanner = () => {
   const [error, setError] = useState('');
   const html5QrCode = useRef(null);
 
+  const stopScanner = async () => {
+    try {
+      if (html5QrCode.current?.isScanning) {
+        await html5QrCode.current.stop();
+      }
+      html5QrCode.current?.clear?.();
+    } catch (err) {
+      console.error(err);
+      setError('Gagal menonaktifkan kamera. Coba muat ulang halaman.');
+    } finally {
+      setScanning(false);
+    }
+  };
+
   useEffect(() => {
     // Add CSS to ensure video fits perfectly inside the container
     const style = document.createElement('style');
@@ -50,10 +65,30 @@ const Scanner = () => {
         object-fit: cover !important;
         width: 100% !important;
         height: 100% !important;
+        display: block !important;
       }
       #reader {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
         overflow: hidden;
         border-radius: 0.5rem;
+      }
+      #reader > div,
+      #reader__scan_region,
+      #reader__scan_region > video {
+        width: 100% !important;
+        height: 100% !important;
+      }
+      #reader__scan_region {
+        display: flex !important;
+        align-items: stretch !important;
+        justify-content: stretch !important;
+      }
+      #reader__dashboard_section,
+      #reader__status_span {
+        display: none !important;
       }
     `;
     document.head.appendChild(style);
@@ -84,7 +119,11 @@ const Scanner = () => {
   const startScanner = async () => {
     try {
       setError('');
+      if (html5QrCode.current?.isScanning) {
+        return;
+      }
       setScanning(true);
+      html5QrCode.current?.clear?.();
       html5QrCode.current = new Html5Qrcode('reader');
       const boxSize = window.innerWidth < 640 ? 200 : 250;
       await html5QrCode.current.start(
@@ -103,6 +142,9 @@ const Scanner = () => {
   const handleFileUpload = async (file) => {
     try {
       setError('');
+      if (html5QrCode.current?.isScanning) {
+        await stopScanner();
+      }
       const qrFile = new Html5Qrcode('reader');
       const decodedText = await qrFile.scanFile(file, true);
       handleScanSuccess(decodedText);
@@ -129,7 +171,7 @@ const Scanner = () => {
 
             <div className="mt-8 overflow-hidden rounded-xl border border-gray-200 bg-gray-950 shadow-sm">
               <div className="relative aspect-[1.25] sm:aspect-[4/3] min-h-[260px] sm:min-h-[300px]">
-                <img src={bowlImage} alt="Salad bowl scanner background" className="h-full w-full object-cover opacity-55" />
+                <img src={bowlImage} alt="Salad bowl scanner background" className={`h-full w-full object-cover transition-opacity ${scanning ? 'opacity-0' : 'opacity-55'}`} />
                 <div id="reader" className="absolute inset-0 z-10 h-full w-full overflow-hidden" />
 
                 <div className="absolute left-3 top-3 sm:left-4 sm:top-4 z-20 flex items-center gap-2 rounded-full bg-black/40 px-3 py-1.5 sm:px-3 sm:py-2 text-[11px] font-bold text-white backdrop-blur-md sm:text-sm shadow-md border border-white/10">
@@ -169,9 +211,14 @@ const Scanner = () => {
             {error && <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm font-medium text-red-700 shadow-sm">{error}</div>}
 
             <div className="mt-5 grid grid-cols-3 gap-3 sm:gap-4">
-              <button onClick={startScanner} className="flex min-w-0 flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 rounded-xl bg-green-600 p-3 sm:px-5 sm:py-4 text-center text-[11px] sm:text-sm font-black leading-tight text-white shadow-md transition hover:bg-green-700 hover:shadow-lg active:scale-95">
-                <Camera size={20} className="shrink-0 sm:h-5 sm:w-5" />
-                <span>Aktifkan<br className="sm:hidden" /> Kamera</span>
+              <button
+                onClick={scanning ? stopScanner : startScanner}
+                className={`flex min-w-0 flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 rounded-xl p-3 sm:px-5 sm:py-4 text-center text-[11px] sm:text-sm font-black leading-tight text-white shadow-md transition hover:shadow-lg active:scale-95 ${
+                  scanning ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'
+                }`}
+              >
+                {scanning ? <CameraOff size={20} className="shrink-0 sm:h-5 sm:w-5" /> : <Camera size={20} className="shrink-0 sm:h-5 sm:w-5" />}
+                <span>{scanning ? 'Nonaktifkan' : 'Aktifkan'}<br className="sm:hidden" /> Kamera</span>
               </button>
               <input
                 id="qr-input-file"

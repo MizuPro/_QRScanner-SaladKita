@@ -1,8 +1,10 @@
 import api from './api';
 
 export const loyaltyService = {
-  getSummary: async () => {
-    const response = await api.get('/loyalty/summary');
+  getSummary: async (customerId) => {
+    const response = await api.get('/loyalty/summary', {
+      params: customerId ? { customerId } : undefined,
+    });
     return response.data;
   },
 
@@ -11,4 +13,3 @@ export const loyaltyService = {
     return response.data;
   },
 };
-

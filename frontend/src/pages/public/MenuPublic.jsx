@@ -1,29 +1,41 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Leaf, ChevronRight, Utensils } from 'lucide-react';
 import api from '../../services/api';
+
+const getBackendAssetUrl = (path) => {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+  if (/^https?:\/\//i.test(apiUrl)) {
+    return `${new URL(apiUrl).origin}${path}`;
+  }
+
+  return `http://localhost:3000${path}`;
+};
 
 export default function MenuPublic() {
   const [menus, setMenus] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const fetchMenus = async () => {
+      try {
+        setLoading(true);
+        const res = await api.get('/menu');
+        if (res.data?.success) {
+          setMenus(res.data.data.filter((menu) => menu.status_menu === 'AKTIF' || menu.status === 'Aktif'));
+        }
+      } catch (error) {
+        console.error('Failed to fetch menus:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchMenus();
   }, []);
-
-  const fetchMenus = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get('/menu');
-      if (res.data?.success) {
-        setMenus(res.data.data.filter(m => m.status === 'Aktif'));
-      }
-    } catch (error) {
-      console.error('Failed to fetch menus:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gray-50 pt-24 pb-32 lg:pb-16">
@@ -63,9 +75,9 @@ export default function MenuPublic() {
             {menus.length > 0 ? (
               menus.map((menu) => (
                 <div key={menu.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden group hover:shadow-md transition-shadow flex flex-col">
-                  {menu.foto_menu ? (
+                  {menu.foto_produk || menu.foto_menu ? (
                     <img
-                      src={`http://localhost:3000${menu.foto_menu}`}
+                      src={getBackendAssetUrl(menu.foto_produk || menu.foto_menu)}
                       alt={menu.nama_menu}
                       className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                       onError={(e) => {

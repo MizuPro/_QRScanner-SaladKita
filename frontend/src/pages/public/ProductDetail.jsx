@@ -19,6 +19,18 @@ import { scanService } from '../../services/scanService';
 
 const fallbackImage = 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1200&auto=format&fit=crop';
 
+const getBackendAssetUrl = (path) => {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+  if (/^https?:\/\//i.test(apiUrl)) {
+    return `${new URL(apiUrl).origin}${path}`;
+  }
+
+  return `http://localhost:3000${path}`;
+};
+
 const demoData = {
   menu: {
     nama_menu: 'Quinoa Power Bowl',
@@ -97,7 +109,7 @@ const ProductDetail = () => {
   const { menu, batch_info, qr_info } = data;
   const nutrisi = menu.total_nutrisi || {};
   const komposisi = menu.komposisi || [];
-  const imgUrl = menu.foto_produk ? `http://localhost:3000${menu.foto_produk}` : fallbackImage;
+  const imgUrl = menu.foto_produk ? getBackendAssetUrl(menu.foto_produk) : fallbackImage;
 
   const macroRows = [
     ['Protein', 25, `${Math.round(nutrisi.protein || 0)} g`, 'bg-green-600'],
